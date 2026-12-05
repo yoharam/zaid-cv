@@ -1,0 +1,56 @@
+---
+import { CONTACT } from '../data/cv';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${CONTACT.manualSection} — ${CONTACT.fullName} · Full-Stack & Systems Engineer`,
+  description = 'Ingeniero Full-Stack y de Sistemas: software hospitalario crítico en LAN, tooling Linux publicado en PyPI (aether-linux) y visión por computadora con YOLOv8.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" data-lang="es" data-theme="paper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Tipografía técnica monoespaciada (con fallback instantáneo al sistema) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Inicialización síncrona sin parpadeo (FOUC) para tema e idioma -->
+    <script is:inline>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('zaid_cv_theme');
+          if (savedTheme === 'phosphor' || savedTheme === 'paper') {
+            document.documentElement.dataset.theme = savedTheme;
+          }
+          var params = new URLSearchParams(window.location.search);
+          var urlLang = params.get('lang');
+          var savedLang = urlLang || localStorage.getItem('zaid_cv_lang');
+          if (savedLang === 'en' || savedLang === 'es') {
+            document.documentElement.dataset.lang = savedLang;
+            document.documentElement.lang = savedLang;
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

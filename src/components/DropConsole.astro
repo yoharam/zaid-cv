@@ -1,0 +1,392 @@
+---
+import { CAPABILITIES, CONTACT, HERO_CONTENT, IMPLEMENTATIONS } from '../data/cv';
+
+const consolePayload = {
+  contact: CONTACT,
+  synopsis: HERO_CONTENT,
+  stack: Object.fromEntries(CAPABILITIES.map((c) => [c.flag.replace(/^--/, ''), c.items])),
+  repos: IMPLEMENTATIONS.map((imp) => ({
+    man: imp.manRef,
+    year: imp.year,
+    url: imp.repoUrl ?? CONTACT.githubUrl,
+    secondary: imp.secondaryUrl ?? null,
+    proof: imp.verificationProof,
+  })),
+};
+---
+
+<aside
+  id="drop-console"
+  class="drop-console"
+  aria-label="Interactive Debian Drop-Down Console"
+  hidden
+>
+  <div class="drop-console-inner">
+    <div class="drop-console-header">
+      <div class="drop-console-title">
+        <span class="tty-dot"></span>
+        <span>tty1 — zaid@debian:~/man1 (bash 5.2)</span>
+      </div>
+      <div class="drop-console-shortcuts">
+        <span class="shortcut-pill">Tab: autocompletar</span>
+        <span class="shortcut-pill">Esc / ` : cerrar</span>
+        <button type="button" class="console-close-btn" data-console-close aria-label="Cerrar consola">
+          [×]
+        </button>
+      </div>
+    </div>
+
+    <div class="drop-console-chips" role="group" aria-label="Comandos rápidos">
+      <button type="button" class="cmd-chip" data-run-cmd="man zaid">man zaid</button>
+      <button type="button" class="cmd-chip" data-run-cmd="cat stack.json">cat stack.json</button>
+      <button type="button" class="cmd-chip" data-run-cmd="aether info">aether info</button>
+      <button type="button" class="cmd-chip" data-run-cmd="verify --all">verify --all</button>
+      <button type="button" class="cmd-chip" data-run-cmd="curl /man">curl /man</button>
+      <button type="button" class="cmd-chip" data-run-cmd="lp zaid.1">lp zaid.1 (PDF)</button>
+      <button type="button" class="cmd-chip" data-run-cmd="clear">clear</button>
+    </div>
+
+    <div class="drop-console-output" data-console-output aria-live="polite">
+      <div class="console-line dim">
+        Debian GNU/Linux 12 (bookworm) · ZAID(1) interactive pager · Escribe <strong class="hl">help</strong> o pulsa un comando arriba.
+      </div>
+    </div>
+
+    <form class="drop-console-form" data-console-form autocomplete="off">
+      <label for="drop-console-input" class="console-prompt">zaid@debian:~/man1$</label>
+      <input
+        id="drop-console-input"
+        type="text"
+        class="console-input"
+        data-console-input
+        spellcheck="false"
+        autocapitalize="off"
+        placeholder="cat stack.json"
+      />
+    </form>
+  </div>
+</aside>
+
+<script
+  is:inline
+  type="application/json"
+  id="zaid-console-data"
+  set:html={JSON.stringify(consolePayload)}
+/>
+
+<script>
+  interface ConsoleData {
+    contact: {
+      fullName: string;
+      location: string;
+      email: string;
+      githubUrl: string;
+      pypiUrl: string;
+    };
+    synopsis: Record<'es' | 'en', { nameLine: string; synopsisCommand: string; synopsisArgs: string[] }>;
+    stack: Record<string, string[]>;
+    repos: Array<{ man: string; year: string; url: string; secondary: string | null; proof: string }>;
+  }
+
+  const rawData = document.getElementById('zaid-console-data')?.textContent;
+  const data: ConsoleData | null = rawData ? JSON.parse(rawData) : null;
+
+  const panel = document.getElementById('drop-console');
+  const output = document.querySelector<HTMLElement>('[data-console-output]');
+  const form = document.querySelector<HTMLFormElement>('[data-console-form]');
+  const input = document.querySelector<HTMLInputElement>('[data-console-input]');
+  const toggleBtns = document.querySelectorAll<HTMLElement>('[data-console-toggle]');
+  const closeBtn = document.querySelector<HTMLElement>('[data-console-close]');
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-run-cmd]');
+
+  const COMMAND_LIST = [
+    'help',
+    'man zaid',
+    'cat stack.json',
+    'aether info',
+    'verify --all',
+    'ls -la repos/',
+    'whoami',
+    'uname -a',
+    'lang es',
+    'lang en',
+    'theme paper',
+    'theme phosphor',
+    'lp zaid.1',
+    'clear',
+    'exit',
+  ];
+
+  const history: string[] = [];
+  let historyIdx = -1;
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function isOpen(): boolean {
+    return Boolean(panel && !panel.hidden);
+  }
+
+  function setConsoleOpen(open: boolean) {
+    if (!panel) return;
+    panel.hidden = !open;
+    toggleBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (open) {
+      requestAnimationFrame(() => input?.focus());
+    }
+  }
+
+  function appendBlock(cmdText: string, htmlResponse: string) {
+    if (!output) return;
+    const entry = document.createElement('div');
+    entry.className = 'console-entry';
+    entry.innerHTML = `<div class="console-cmd"><span class="prompt-echo">zaid@debian:~/man1$</span> ${escapeHtml(cmdText)}</div><div class="console-res">${htmlResponse}</div>`;
+    output.appendChild(entry);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function runCommand(raw: string) {
+    const cmd = raw.trim();
+    if (!cmd || !data) return;
+
+    history.push(cmd);
+    historyIdx = history.length;
+
+    const lower = cmd.toLowerCase();
+    const currentLang = (document.documentElement.dataset.lang === 'en' ? 'en' : 'es') as 'es' | 'en';
+
+    if (lower === 'clear' || lower === 'cls') {
+      if (output) output.innerHTML = '';
+      return;
+    }
+
+    if (lower === 'exit' || lower === 'q' || lower === 'quit') {
+      setConsoleOpen(false);
+      return;
+    }
+
+    if (lower === 'help' || lower === '--help') {
+      appendBlock(
+        cmd,
+        `<pre class="console-pre">Comandos disponibles en ZAID(1):
+  man zaid          Resumen ejecutivo (NAME + SYNOPSIS)
+  cat stack.json    Stack técnico real estructurado en JSON
+  aether info       Simulación de telemetría de Aether CLI (PyPI: aether-linux)
+  verify --all      Rutas de código fuente y pruebas que respaldan cada bullet
+  ls -la repos/     Repositorios destacados con enlaces directos
+  lang es | en      Cambia el idioma del manual y del PDF ATS
+  theme paper|phosphor  Alterna modo papel técnico / fósforo CRT
+  lp zaid.1         Abre impresión / exportación directa a PDF ATS
+  clear / exit      Limpia pantalla o cierra la consola</pre>`
+      );
+      return;
+    }
+
+    if (lower === 'man zaid' || lower === 'man 1 zaid') {
+      const syn = data.synopsis[currentLang];
+      appendBlock(
+        cmd,
+        `<pre class="console-pre">ZAID(1)                    Debian GNU/Linux Manual                   ZAID(1)
+
+NAME
+    ${escapeHtml(syn.nameLine)}
+
+SYNOPSIS
+    ${escapeHtml(syn.synopsisCommand)} ${escapeHtml(syn.synopsisArgs.join(' '))}
+
+AUTHOR
+    ${escapeHtml(data.contact.fullName)} · ${escapeHtml(data.contact.location)}
+    GitHub: <a href="${escapeHtml(data.contact.githubUrl)}" target="_blank" rel="noopener">${escapeHtml(data.contact.githubUrl)}</a></pre>`
+      );
+      return;
+    }
+
+    if (lower === 'cat stack.json' || lower === 'cat ./stack.json') {
+      const jsonStr = JSON.stringify(
+        {
+          engineer: data.contact.fullName,
+          os_preference: 'Debian GNU/Linux',
+          pypi_package: 'aether-linux@1.0.3',
+          capabilities: data.stack,
+        },
+        null,
+        2
+      );
+      appendBlock(cmd, `<pre class="console-pre">${escapeHtml(jsonStr)}</pre>`);
+      return;
+    }
+
+    if (lower.startsWith('aether')) {
+      appendBlock(
+        cmd,
+        `<pre class="console-pre">╭──────────────────────────────────────────────────────────────╮
+│ AETHER CLI v1.0.3 · Sistema de Optimización &amp; Telemetría     │
+│ Paquete real en PyPI: pip install aether-linux               │
+╰──────────────────────────────────────────────────────────────╯
+  OS           : Debian GNU/Linux 12 (bookworm) x86_64
+  Runtime      : Astro 5 Static + OGL WebGL (12 FPS quantized)
+  DOM Footprint: Semantic 1-column man(1) + @media print ATS
+  Módulos      : sysctl drop_caches · journald vacuum · psutil sensors
+  Repo         : <a href="https://github.com/yoharam/Aether-Herramienta-Linux" target="_blank" rel="noopener">github.com/yoharam/Aether-Herramienta-Linux</a></pre>`
+      );
+      return;
+    }
+
+    if (lower.startsWith('verify')) {
+      const lines = data.repos
+        .map((r) => `  [OK] ${escapeHtml(r.man.padEnd(26))} -> ${escapeHtml(r.proof)}`)
+        .join('\n');
+      appendBlock(
+        cmd,
+        `<pre class="console-pre">Verificando afirmaciones técnicas contra repositorios fuente:
+${lines}
+  [OK] PyPI Registry              -> pypi.org/project/aether-linux (v1.0.3)</pre>`
+      );
+      return;
+    }
+
+    if (lower.startsWith('ls')) {
+      const rows = data.repos
+        .map(
+          (r) =>
+            `drwxr-xr-x  zaid  staff  ${escapeHtml(r.year)}  <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.man)}</a>`
+        )
+        .join('\n');
+      appendBlock(cmd, `<pre class="console-pre">${rows}</pre>`);
+      return;
+    }
+
+    if (lower === 'whoami') {
+      appendBlock(
+        cmd,
+        `<span>${escapeHtml(data.contact.fullName)} — Full-Stack &amp; Systems Engineer (${escapeHtml(data.contact.location)})</span>`
+      );
+      return;
+    }
+
+    if (lower === 'uname -a') {
+      appendBlock(
+        cmd,
+        `<span>Linux debian-zaid 6.1.0-bookworm-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux</span>`
+      );
+      return;
+    }
+
+    if (lower === 'lang es' || lower === 'lang en') {
+      const next = lower.endsWith('en') ? 'en' : 'es';
+      window.dispatchEvent(new CustomEvent('zaid:set-lang', { detail: next }));
+      appendBlock(cmd, `<span>locale actualizado -> LANG=${next.toUpperCase()}_UTF-8</span>`);
+      return;
+    }
+
+    if (lower === 'theme paper' || lower === 'theme phosphor') {
+      const next = lower.endsWith('phosphor') ? 'phosphor' : 'paper';
+      window.dispatchEvent(new CustomEvent('zaid:set-theme', { detail: next }));
+      appendBlock(cmd, `<span>framebuffer actualizado -> THEME=${next}</span>`);
+      return;
+    }
+
+    if (lower === 'curl /man' || lower.startsWith('curl ')) {
+      appendBlock(
+        cmd,
+        `<pre class="console-pre">Endpoint estático ANSI compilado en <a href="/man" target="_blank" rel="noopener">/man</a> (0 cold-starts):
+  $ curl -sL \${window.location.origin}/man | less -R</pre>`.replace(
+          '${window.location.origin}',
+          escapeHtml(window.location.origin)
+        )
+      );
+      return;
+    }
+
+    if (lower === 'pdf' || lower === 'lp zaid.1' || lower === 'print') {
+      const pdfUrl = currentLang === 'en' ? '/cv-zaid-en.pdf' : '/cv-zaid-es.pdf';
+      const pdfName =
+        currentLang === 'en' ? 'Zaid_Yoharam_Gonzalez_CV_EN.pdf' : 'Zaid_Yoharam_Gonzalez_CV_ES.pdf';
+      appendBlock(
+        cmd,
+        `<span>lp: enviando hoja técnica ATS (${currentLang.toUpperCase()}) -> <a href="${pdfUrl}" download="${pdfName}">${pdfName}</a></span>`
+      );
+      const a = document.createElement('a');
+      a.href = pdfUrl;
+      a.download = pdfName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    appendBlock(
+      cmd,
+      `<span>bash: ${escapeHtml(cmd)}: comando no encontrado. Escribe <strong class="hl">help</strong> para ver opciones.</span>`
+    );
+  }
+
+  toggleBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setConsoleOpen(!isOpen()));
+  });
+
+  closeBtn?.addEventListener('click', () => setConsoleOpen(false));
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const cmd = chip.dataset.runCmd;
+      if (cmd) runCommand(cmd);
+      input?.focus();
+    });
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input) return;
+    const val = input.value;
+    input.value = '';
+    runCommand(val);
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (history.length > 0 && historyIdx > 0) {
+        historyIdx--;
+        input.value = history[historyIdx] ?? '';
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIdx < history.length - 1) {
+        historyIdx++;
+        input.value = history[historyIdx] ?? '';
+      } else {
+        historyIdx = history.length;
+        input.value = '';
+      }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const current = input.value.trim().toLowerCase();
+      if (!current) return;
+      const match = COMMAND_LIST.find((c) => c.startsWith(current));
+      if (match) input.value = match;
+    }
+  });
+
+  // Atajo global con tecla ` (backtick) o Escape
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '`' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const active = document.activeElement;
+      const isOtherInput =
+        active instanceof HTMLElement &&
+        active !== input &&
+        (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+      if (isOtherInput) return;
+      e.preventDefault();
+      setConsoleOpen(!isOpen());
+    } else if (e.key === 'Escape' && isOpen()) {
+      e.preventDefault();
+      setConsoleOpen(false);
+    }
+  });
+</script>

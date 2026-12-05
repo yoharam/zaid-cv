@@ -1,0 +1,135 @@
+---
+---
+
+<div class="hero-grain-wrap" data-hero-grain aria-hidden="true"></div>
+
+<script>
+  import { Renderer, Program, Mesh, Triangle } from 'ogl';
+
+  const container = document.querySelector<HTMLElement>('[data-hero-grain]');
+
+  if (container) {
+    try {
+      const renderer = new Renderer({
+        alpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+      });
+
+      const gl = renderer.gl;
+      gl.clearColor(0, 0, 0, 0);
+      container.appendChild(gl.canvas);
+
+      const vertex = /* glsl */ `
+        attribute vec2 uv;
+        attribute vec2 position;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position, 0.0, 1.0);
+        }
+      `;
+
+      // Grano óptico sutil cuantizado a 12 FPS (estética de celuloide 16mm / fósforo técnico)
+      const fragment = /* glsl */ `
+        precision mediump float;
+        uniform float uFrame;
+        uniform vec2 uResolution;
+        uniform float uDark;
+        varying vec2 vUv;
+
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        void main() {
+          vec2 pixel = floor(vUv * uResolution * 0.65);
+          float n = hash12(pixel + vec2(uFrame * 17.0, uFrame * 31.0));
+          float scan = 0.92 + 0.08 * sin(vUv.y * uResolution.y * 1.5707);
+          float vignette = smoothstep(1.15, 0.25, length((vUv - 0.5) * vec2(1.15, 1.0)));
+
+          vec3 tone = mix(vec3(0.08, 0.075, 0.07), vec3(0.72, 0.88, 0.78), uDark);
+          float alpha = (n - 0.5) * mix(0.065, 0.085, uDark) + (1.0 - vignette) * 0.025;
+          alpha = clamp(alpha * scan, 0.0, 0.09);
+
+          gl_FragColor = vec4(tone, alpha);
+        }
+      `;
+
+      const geometry = new Triangle(gl);
+      const isDark = () => (document.documentElement.dataset.theme === 'phosphor' ? 1.0 : 0.0);
+
+      const program = new Program(gl, {
+        vertex,
+        fragment,
+        transparent: true,
+        uniforms: {
+          uFrame: { value: 0 },
+          uResolution: { value: [1, 1] },
+          uDark: { value: isDark() },
+        },
+      });
+
+      const mesh = new Mesh(gl, { geometry, program });
+
+      const resize = () => {
+        const rect = container.getBoundingClientRect();
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        renderer.setSize(w, h);
+        program.uniforms.uResolution.value = [w, h];
+      };
+
+      resize();
+      const ro = new ResizeObserver(resize);
+      ro.observe(container);
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let visible = true;
+      let rafId = 0;
+      let lastFrameStep = -1;
+
+      const renderFrame = (now: number) => {
+        if (!visible) return;
+        const step = Math.floor((now * 0.001) * 12); // 12 FPS exactos
+        if (step !== lastFrameStep) {
+          lastFrameStep = step;
+          program.uniforms.uFrame.value = step % 1024;
+          program.uniforms.uDark.value = isDark();
+          renderer.render({ scene: mesh });
+        }
+        if (!reducedMotion) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      };
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          visible = entries[0]?.isIntersecting ?? false;
+          cancelAnimationFrame(rafId);
+          if (visible) {
+            lastFrameStep = -1;
+            rafId = requestAnimationFrame(renderFrame);
+          }
+        },
+        { threshold: 0.01 }
+      );
+
+      io.observe(container);
+
+      // Re-render inmediato si cambia el tema en modo reduced-motion
+      const mo = new MutationObserver(() => {
+        lastFrameStep = -1;
+        program.uniforms.uDark.value = isDark();
+        renderer.render({ scene: mesh });
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch {
+      // Fallback silencioso si el navegador no soporta WebGL
+    }
+  }
+</script>

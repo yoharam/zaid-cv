@@ -1,0 +1,189 @@
+---
+import { UI_LABELS } from '../data/cv';
+
+/**
+ * Genera en tiempo de compilación (0 JS de cálculo en el cliente) una tira
+ * de 8 fotogramas (88x88 px c/u = 704x88) con tramado ordenado Bayer 4x4 de 1-bit
+ * y perturbación orgánica ("line boil") inspirada en animación experimental en
+ * osciloscopio (Norman McLaren / Oskar Fischinger) a 12 FPS exactos con CSS steps(8).
+ */
+const W = 88;
+const H = 88;
+const FRAMES = 8;
+
+const BAYER_4X4 = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+// PRNG determinista (Mulberry32) para que el line-boil cuadro a cuadro sea orgánico pero reproducible
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let primaryRuns = '';
+let accentRuns = '';
+
+for (let f = 0; f < FRAMES; f++) {
+  const rand = mulberry32(1984 + f * 7919);
+  const grid: Uint8Array = new Uint8Array(W * H);
+  const intensity: Float32Array = new Float32Array(W * H);
+
+  const cx = 44 + (rand() - 0.5) * 1.3; // Sutil vibración óptica de proyector (line boil)
+  const cy = 39 + (rand() - 0.5) * 1.3;
+  const phase = (f / FRAMES) * Math.PI * 2;
+
+  // 1. Halo radial de fósforo para pasar por matriz Bayer 4x4
+  for (let y = 4; y < 74; y++) {
+    for (let x = 4; x < W - 4; x++) {
+      const dx = (x - cx) / 34;
+      const dy = (y - cy) / 30;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 1.05) {
+        const glow = Math.max(0, (1.02 - dist) * 0.34);
+        intensity[y * W + x] += glow;
+      }
+    }
+  }
+
+  // 2. Curva armónica de Lissajous (3:2) con "line boil" cuadro a cuadro
+  const samples = 420;
+  const wobbleAmp = 0.85;
+  const wobbleSeed = rand() * Math.PI * 2;
+  for (let i = 0; i < samples; i++) {
+    const t = (i / samples) * Math.PI * 2;
+    const boilX = Math.sin(t * 7 + wobbleSeed) * wobbleAmp + (rand() - 0.5) * 0.55;
+    const boilY = Math.cos(t * 5 - wobbleSeed) * wobbleAmp + (rand() - 0.5) * 0.55;
+
+    const px = cx + Math.sin(3 * t + phase) * 27.5 + boilX;
+    const py = cy + Math.sin(2 * t + phase * 0.5) * 22.5 + boilY;
+
+    const ix = Math.round(px);
+    const iy = Math.round(py);
+
+    for (let oy = -2; oy <= 2; oy++) {
+      for (let ox = -2; ox <= 2; ox++) {
+        const gx = ix + ox;
+        const gy = iy + oy;
+        if (gx >= 3 && gx < W - 3 && gy >= 3 && gy < 74) {
+          const d2 = ox * ox + oy * oy;
+          if (d2 === 0) intensity[gy * W + gx] = Math.max(intensity[gy * W + gx], 1.0);
+          else if (d2 === 1) intensity[gy * W + gx] = Math.max(intensity[gy * W + gx], 0.82);
+          else if (d2 === 2) intensity[gy * W + gx] += 0.32;
+          else if (d2 <= 4) intensity[gy * W + gx] += 0.14;
+        }
+      }
+    }
+  }
+
+  // 3. Banda óptica inferior estilo Norman McLaren (sonido dibujado sobre celuloide, y = 76..83)
+  for (let x = 6; x < W - 6; x++) {
+    const wave =
+      0.5 +
+      0.32 * Math.sin((x / W) * Math.PI * 6 - phase * 2) +
+      0.18 * Math.cos((x / W) * Math.PI * 14 + phase);
+    const barHeight = Math.round(wave * 7);
+    for (let y = 83 - barHeight; y <= 83; y++) {
+      if (y >= 76 && y <= 83) {
+        intensity[y * W + x] = Math.max(intensity[y * W + x], 0.78);
+      }
+    }
+  }
+
+  // 4. Cuantización 1-bit con matriz ordenada Bayer 4x4
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const threshold = (BAYER_4X4[y & 3][x & 3] + 0.5) / 16;
+      if (intensity[y * W + x] > threshold) {
+        grid[y * W + x] = 1;
+      }
+    }
+  }
+
+  // 5. Retícula técnica y marcas de registro de 16mm (con micro-vibración en cruces centrales)
+  const setPx = (x: number, y: number) => {
+    if (x >= 0 && x < W && y >= 0 && y < H) grid[y * W + x] = 1;
+  };
+
+  // Esquinas de encuadre
+  for (let i = 1; i <= 7; i++) {
+    setPx(i, 1); setPx(1, i);
+    setPx(W - 1 - i, 1); setPx(W - 2, i);
+    setPx(i, H - 2); setPx(1, H - 1 - i);
+    setPx(W - 1 - i, H - 2); setPx(W - 2, H - 1 - i);
+  }
+  // Línea divisoria de pista óptica
+  for (let x = 4; x < W - 4; x += 2) {
+    setPx(x, 74);
+  }
+  // Marcas de graduación central
+  for (let x = 8; x < W - 8; x += 8) {
+    setPx(x, Math.round(cy));
+  }
+  for (let y = 8; y < 70; y += 8) {
+    setPx(Math.round(cx), y);
+  }
+
+  // 6. Compresión Run-Length Horizontal en comandos SVG <path> ultra compactos
+  const xOffset = f * W;
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      if (grid[y * W + x] === 1) {
+        const start = x;
+        while (x < W && grid[y * W + x] === 1) x++;
+        const len = x - start;
+        primaryRuns += `M${xOffset + start} ${y}h${len}v1h-${len}z`;
+      } else {
+        x++;
+      }
+    }
+  }
+
+  // Pulso de sincronía óptica (color acento) en esquina superior derecha e indicador de fotograma
+  const syncSize = f % 4 === 0 ? 4 : 2;
+  accentRuns += `M${xOffset + W - 9} 5h${syncSize}v${syncSize}h-${syncSize}z`;
+  const tickX = xOffset + 6 + f * 9;
+  accentRuns += `M${tickX} 5h5v2h-5z`;
+}
+
+const totalWidth = W * FRAMES;
+---
+
+<figure class="oscilloscope-figure" aria-label="1-bit Bayer dithered oscilloscope animation at 12 frames per second">
+  <div class="oscilloscope-viewport" data-oscilloscope-viewport>
+    <svg
+      class="oscilloscope-strip"
+      viewBox={`0 0 ${totalWidth} ${H}`}
+      width={totalWidth}
+      height={H}
+      shape-rendering="crispEdges"
+      aria-hidden="true"
+    >
+      <path d={primaryRuns} fill="currentColor" />
+      <path d={accentRuns} fill="var(--accent)" />
+    </svg>
+  </div>
+  <figcaption class="oscilloscope-caption">
+    <span class="oscilloscope-meta" data-lang-es>{UI_LABELS.es.figureCaption}</span>
+    <span class="oscilloscope-meta" data-lang-en hidden>{UI_LABELS.en.figureCaption}</span>
+    <button
+      type="button"
+      class="oscilloscope-toggle"
+      data-oscilloscope-toggle
+      aria-pressed="false"
+      title="Pause / Resume 12 FPS frame-by-frame animation"
+    >
+      <span data-osc-state>{UI_LABELS.es.playAnim}</span>
+    </button>
+  </figcaption>
+</figure>

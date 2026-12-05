@@ -1,0 +1,26 @@
+{
+  "name": "zaid-manpage-cv",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZAID(1) — Man-page CV + 1-bit 12fps experimental oscilloscope + OGL grain + ATS print stylesheet",
+  "scripts": {
+    "generate:pdf": "tsx scripts/generate-pdf.ts",
+    "predev": "tsx scripts/generate-pdf.ts",
+    "dev": "astro dev --host 0.0.0.0 --port 4321",
+    "prebuild": "tsx scripts/generate-pdf.ts",
+    "build": "astro build",
+    "preview": "astro preview --host 0.0.0.0 --port 4321",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.14.1",
+    "ogl": "^1.0.11"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "^0.17.7",
+    "pdfkit": "^0.21.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.2"
+  }
+}

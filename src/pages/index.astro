@@ -1,0 +1,806 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeroGrain from '../components/HeroGrain.astro';
+import ExperimentalOscilloscope from '../components/ExperimentalOscilloscope.astro';
+import DropConsole from '../components/DropConsole.astro';
+import {
+  CAPABILITIES,
+  COLOPHON,
+  CONTACT,
+  EDUCATION,
+  EXPERIENCES,
+  HERO_CONTENT,
+  HERO_HIGHLIGHTS,
+  IMPLEMENTATIONS,
+  LANGUAGES_MATRIX,
+  UI_LABELS,
+} from '../data/cv';
+
+const isExperimentalLabel = (item: string) =>
+  /\[learning\]|\[basics\]|\[fundamentos\]/i.test(item);
+---
+
+<Layout>
+  <!-- Barra fija experimental: contador 12FPS + audio óptico + consola ` + idioma + tema + [ ↓ PDF ] -->
+  <div class="top-toolbar" role="toolbar" aria-label="Controles del manual ZAID(1)">
+    <div class="top-toolbar-inner">
+      <div class="toolbar-left">
+        <a href="#top" class="man-badge">{CONTACT.manualSection}</a>
+        <span class="fps-ticker" data-fps-ticker aria-hidden="true">FRM 01 // 12FPS</span>
+        <nav class="toolbar-nav" aria-label="Secciones del manual">
+          <a href="#name">{UI_LABELS.es.toolbarJump.name}</a>
+          <a href="#languages">{UI_LABELS.es.toolbarJump.langs}</a>
+          <a href="#experience">{UI_LABELS.es.toolbarJump.exp}</a>
+          <a href="#implementations">{UI_LABELS.es.toolbarJump.impl}</a>
+          <a href="#capabilities">{UI_LABELS.es.toolbarJump.stack}</a>
+        </nav>
+      </div>
+
+      <div class="toolbar-right">
+        <button
+          type="button"
+          class="tool-btn"
+          data-audio-toggle
+          aria-pressed="false"
+          title="Activar / silenciar micro-síntesis acústica estilo Norman McLaren / Ryoji Ikeda"
+        >
+          <span data-audio-indicator>♪ 0dB</span>
+        </button>
+
+        <button
+          type="button"
+          class="tool-btn"
+          data-console-toggle
+          aria-expanded="false"
+          aria-controls="drop-console"
+          title="Abrir / cerrar consola interactiva (tecla `)"
+        >
+          <span>~ tty</span>
+          <kbd>`</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="tool-btn"
+          data-lang-toggle
+          title="Alternar Español / English"
+        >
+          <span data-lang-indicator>--lang=es</span>
+        </button>
+
+        <button
+          type="button"
+          class="tool-btn"
+          data-theme-toggle
+          title="Alternar tema papel técnico / fósforo oscuro"
+        >
+          <span data-theme-indicator>◐ paper</span>
+        </button>
+
+        <a
+          href="/cv-zaid-es.pdf"
+          download="Zaid_Yoharam_Gonzalez_CV_ES.pdf"
+          class="tool-btn tool-btn-pdf"
+          data-pdf-link
+          title="Descargar hoja técnica PDF optimizada para ATS"
+        >
+          <span data-lang-es>[ {UI_LABELS.es.pdfButton} ]</span>
+          <span data-lang-en hidden>[ {UI_LABELS.en.pdfButton} ]</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Easter Egg: Consola desplegable tipo Quake/Guake con tecla ` -->
+  <DropConsole />
+
+  <!-- Documento principal semántico de una sola columna -->
+  <main id="top" class="man-page">
+    <!-- Encabezado clásico de man(1) -->
+    <div class="man-banner-line" aria-hidden="true">
+      <strong>{CONTACT.manualSection}</strong>
+      <span class="man-banner-center" data-lang-es>{UI_LABELS.es.manualCenterTitle}</span>
+      <span class="man-banner-center" data-lang-en hidden>{UI_LABELS.en.manualCenterTitle}</span>
+      <strong>{CONTACT.manualSection}</strong>
+    </div>
+
+    <!-- HERO EXPERIMENTAL: Marcas de celuloide 16mm + Grano OGL + Osciloscopio 1-bit + Matriz Políglota -->
+    <header class="man-hero" id="name">
+      <span class="reg-mark reg-tl" aria-hidden="true">+</span>
+      <span class="reg-mark reg-tr" aria-hidden="true">+</span>
+      <span class="reg-mark reg-bl" aria-hidden="true">+</span>
+      <span class="reg-mark reg-br" aria-hidden="true">+</span>
+
+      <HeroGrain />
+
+      <div class="man-hero-grid">
+        <div class="man-hero-main">
+          <h1 class="identity-heading">{CONTACT.fullName}</h1>
+          <div class="identity-meta">
+            <span>{CONTACT.location}</span>
+            {CONTACT.email && (
+              <span>
+                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+              </span>
+            )}
+            {CONTACT.phone && <span>{CONTACT.phone}</span>}
+            <span>
+              <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">
+                {CONTACT.githubHandle}
+              </a>
+            </span>
+            <span>
+              <a href={CONTACT.pypiUrl} target="_blank" rel="noopener noreferrer">
+                pypi:aether-linux
+              </a>
+            </span>
+            {CONTACT.linkedinLabel && (
+              <span>
+                <a href={CONTACT.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                  {CONTACT.linkedinLabel}
+                </a>
+              </span>
+            )}
+          </div>
+
+          <!-- NAME -->
+          <section class="man-section" aria-labelledby="sh-name">
+            <h2 id="sh-name" class="man-sh">{UI_LABELS.es.sections.name}</h2>
+            <div class="man-indent">
+              <p class="man-p" data-lang-es>{HERO_CONTENT.es.nameLine}</p>
+              <p class="man-p" data-lang-en hidden>{HERO_CONTENT.en.nameLine}</p>
+            </div>
+          </section>
+
+          <!-- SYNOPSIS -->
+          <section class="man-section" aria-labelledby="sh-synopsis">
+            <h2 id="sh-synopsis" class="man-sh">{UI_LABELS.es.sections.synopsis}</h2>
+            <div class="man-indent">
+              <p class="synopsis-line" data-lang-es>
+                <span class="synopsis-cmd">{HERO_CONTENT.es.synopsisCommand}</span>
+                {HERO_CONTENT.es.synopsisArgs.map((arg) => (
+                  <span class="synopsis-arg">{arg}</span>
+                ))}
+              </p>
+              <p class="synopsis-line" data-lang-en hidden>
+                <span class="synopsis-cmd">{HERO_CONTENT.en.synopsisCommand}</span>
+                {HERO_CONTENT.en.synopsisArgs.map((arg) => (
+                  <span class="synopsis-arg">{arg}</span>
+                ))}
+              </p>
+            </div>
+          </section>
+
+          <!-- DESCRIPTION -->
+          <section class="man-section" aria-labelledby="sh-description">
+            <h2 id="sh-description" class="man-sh">{UI_LABELS.es.sections.description}</h2>
+            <div class="man-indent" data-lang-es>
+              {HERO_CONTENT.es.descriptionParagraphs.map((paragraph) => (
+                <p class="man-p">{paragraph}</p>
+              ))}
+            </div>
+            <div class="man-indent" data-lang-en hidden>
+              {HERO_CONTENT.en.descriptionParagraphs.map((paragraph) => (
+                <p class="man-p">{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <!-- Acento de animación experimental cuadro a cuadro (1-bit Bayer + steps(8) a 12 FPS) -->
+        <ExperimentalOscilloscope />
+      </div>
+
+      <!-- MATRIZ POLÍGLOTA INTERACTIVA: Todos los lenguajes con estilo experimental unificado -->
+      <section class="polyglot-matrix-section" id="languages" aria-labelledby="sh-languages">
+        <div class="matrix-header-row">
+          <h2 id="sh-languages" class="man-sh" style="margin-bottom: 0;">
+            <span data-lang-es>{UI_LABELS.es.sections.languages}</span>
+            <span data-lang-en hidden>{UI_LABELS.en.sections.languages}</span>
+          </h2>
+
+          <button
+            type="button"
+            class="matrix-reset-btn"
+            data-filter-reset
+            data-active="true"
+          >
+            <span data-lang-es>[ {UI_LABELS.es.filterReset} ]</span>
+            <span data-lang-en hidden>[ {UI_LABELS.en.filterReset} ]</span>
+          </button>
+        </div>
+
+        <div class="pill-cluster" role="group" aria-label="Matriz de lenguajes de programación">
+          {LANGUAGES_MATRIX.map((langItem) => (
+            <button
+              type="button"
+              class="exp-pill"
+              data-lang-pill={langItem.id}
+              data-tier={langItem.tier}
+              data-freq={langItem.freq}
+              data-code={langItem.code}
+              data-name={langItem.label}
+              data-ctx-es={langItem.context.es}
+              data-ctx-en={langItem.context.en}
+              aria-pressed="false"
+            >
+              <span class="exp-pill-code">{langItem.code}</span>
+              <span class="exp-pill-label">{langItem.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Pista óptica de lectura en vivo (estilo pista sonora 16mm McLaren / datamap Ikeda) -->
+        <div class="optical-signal-bar" aria-live="polite">
+          <div class="optical-readout" data-optical-readout>
+            <span data-lang-es>{UI_LABELS.es.filterHint}</span>
+            <span data-lang-en hidden>{UI_LABELS.en.filterHint}</span>
+          </div>
+          <div class="optical-bars" data-optical-bars aria-hidden="true">
+            {Array.from({ length: 16 }).map((_, idx) => (
+              <span class="optical-bar" style={`height: ${4 + ((idx * 5) % 10)}px;`} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTION TELEMETRY: Métricas verificadas de impacto real -->
+      <section class="hero-telemetry" aria-labelledby="sh-highlights">
+        <h2 id="sh-highlights" class="man-sh">
+          <span data-lang-es>{UI_LABELS.es.sections.highlights}</span>
+          <span data-lang-en hidden>{UI_LABELS.en.sections.highlights}</span>
+        </h2>
+        <div class="hero-telemetry-grid">
+          {HERO_HIGHLIGHTS.map((item) => (
+            <div class="telemetry-card">
+              <div class="telemetry-metric">
+                <span data-lang-es>{item.metric.es}</span>
+                <span data-lang-en hidden>{item.metric.en}</span>
+              </div>
+              <p class="telemetry-desc" data-lang-es>
+                {item.label.es}
+              </p>
+              <p class="telemetry-desc" data-lang-en hidden>
+                {item.label.en}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </header>
+
+    <!-- EXPERIENCE -->
+    <section class="man-section" id="experience" aria-labelledby="sh-experience">
+      <h2 id="sh-experience" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.experience}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.experience}</span>
+      </h2>
+
+      <div class="man-indent">
+        {EXPERIENCES.map((exp) => (
+          <article class="man-entry" data-entry-langs={exp.langs.join(',')}>
+            <div class="entry-header">
+              <h3 class="entry-title">
+                <span data-lang-es>{exp.role.es}</span>
+                <span data-lang-en hidden>{exp.role.en}</span>
+              </h3>
+              <span class="entry-period">
+                <span data-lang-es>{exp.period.es}</span>
+                <span data-lang-en hidden>{exp.period.en}</span>
+              </span>
+            </div>
+
+            <div class="entry-sub">
+              <strong data-lang-es>{exp.organization.es}</strong>
+              <strong data-lang-en hidden>{exp.organization.en}</strong>
+              <span>{exp.location}</span>
+            </div>
+
+            <div class="pill-cluster" aria-label="Stack de experiencia">
+              {exp.flags.map((flag, i) => (
+                <span class="exp-pill exp-pill-compact">
+                  <span class="exp-pill-code">E{i + 1}</span>
+                  <span class="exp-pill-label">{flag}</span>
+                </span>
+              ))}
+            </div>
+
+            <p class="man-p" data-lang-es>{exp.summary.es}</p>
+            <p class="man-p" data-lang-en hidden>{exp.summary.en}</p>
+
+            <ul class="man-list" data-lang-es>
+              {exp.bullets.es.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+            <ul class="man-list" data-lang-en hidden>
+              {exp.bullets.en.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- IMPLEMENTATIONS (PROYECTOS REALES VERIFICADOS) -->
+    <section class="man-section" id="implementations" aria-labelledby="sh-implementations">
+      <h2 id="sh-implementations" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.implementations}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.implementations}</span>
+      </h2>
+
+      <div class="man-indent">
+        {IMPLEMENTATIONS.map((imp) => (
+          <article class="man-entry" data-entry-langs={imp.langs.join(',')}>
+            <div class="entry-header">
+              <h3 class="entry-title">
+                <span class="entry-manref">{imp.manRef}</span>
+                <span data-lang-es>— {imp.title.es}</span>
+                <span data-lang-en hidden>— {imp.title.en}</span>
+              </h3>
+              <span class="entry-period">{imp.year}</span>
+            </div>
+
+            <div class="entry-sub">
+              {imp.repoUrl ? (
+                <a href={imp.repoUrl} target="_blank" rel="noopener noreferrer">
+                  {imp.repoLabel}
+                </a>
+              ) : (
+                <span>{imp.repoLabel}</span>
+              )}
+              {imp.secondaryLabel &&
+                (imp.secondaryUrl ? (
+                  <a href={imp.secondaryUrl} target="_blank" rel="noopener noreferrer">
+                    {imp.secondaryLabel}
+                  </a>
+                ) : (
+                  <span>{imp.secondaryLabel}</span>
+                ))}
+            </div>
+
+            <div class="pill-cluster">
+              {imp.stack.map((tech, idx) => (
+                <span class="exp-pill exp-pill-compact">
+                  <span class="exp-pill-code">0{idx + 1}</span>
+                  <span class="exp-pill-label">{tech}</span>
+                </span>
+              ))}
+            </div>
+
+            <p class="man-p" data-lang-es>{imp.synopsis.es}</p>
+            <p class="man-p" data-lang-en hidden>{imp.synopsis.en}</p>
+
+            <ul class="man-list" data-lang-es>
+              {imp.architecture.es.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+            <ul class="man-list" data-lang-en hidden>
+              {imp.architecture.en.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+
+            <div class="proof-line">
+              <strong data-lang-es>{UI_LABELS.es.proofPrefix}</strong>
+              <strong data-lang-en hidden>{UI_LABELS.en.proofPrefix}</strong>{' '}
+              <span>{imp.verificationProof}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- CAPABILITIES (TODAS EN EL MISMO ESTILO DE PILLS EXPERIMENTALES + EVIDENCIA) -->
+    <section class="man-section" id="capabilities" aria-labelledby="sh-capabilities">
+      <h2 id="sh-capabilities" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.capabilities}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.capabilities}</span>
+      </h2>
+
+      <div class="man-indent">
+        <dl class="cap-dl">
+          {CAPABILITIES.map((cap) => (
+            <div class="cap-group">
+              <dt class="cap-dt">
+                <span class="cap-flag">{cap.flag}</span>
+                <span data-lang-es>{cap.title.es}</span>
+                <span data-lang-en hidden>{cap.title.en}</span>
+              </dt>
+              <dd class="cap-dd">
+                <div class="pill-cluster">
+                  {cap.items.map((item, idx) => {
+                    const exp = isExperimentalLabel(item);
+                    return (
+                      <span
+                        class="exp-pill exp-pill-compact"
+                        data-tier={exp ? 'experimental' : 'production'}
+                      >
+                        <span class="exp-pill-code">{exp ? 'EXP' : `S${idx + 1}`}</span>
+                        <span class="exp-pill-label">{item}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+                <div class="cap-evidence" data-lang-es>
+                  <strong>{UI_LABELS.es.evidencePrefix}</strong> {cap.evidence.es}
+                </div>
+                <div class="cap-evidence" data-lang-en hidden>
+                  <strong>{UI_LABELS.en.evidencePrefix}</strong> {cap.evidence.en}
+                </div>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="man-section" id="education" aria-labelledby="sh-education">
+      <h2 id="sh-education" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.education}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.education}</span>
+      </h2>
+
+      <div class="man-indent">
+        {EDUCATION.map((edu) => (
+          <article class="man-entry">
+            <div class="entry-header">
+              <h3 class="entry-title">
+                <span data-lang-es>{edu.degree.es}</span>
+                <span data-lang-en hidden>{edu.degree.en}</span>
+              </h3>
+              <span class="entry-period">{edu.period}</span>
+            </div>
+            <div class="entry-sub">
+              <span data-lang-es>{edu.institution.es}</span>
+              <span data-lang-en hidden>{edu.institution.en}</span>
+            </div>
+            {edu.notes && (
+              <>
+                <p class="man-p" data-lang-es>{edu.notes.es}</p>
+                <p class="man-p" data-lang-en hidden>{edu.notes.en}</p>
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- COLOPHON EXPERIMENTAL -->
+    <section class="man-section colophon-section" id="colophon" aria-labelledby="sh-colophon">
+      <h2 id="sh-colophon" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.colophon}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.colophon}</span>
+      </h2>
+      <div class="man-indent">
+        <div class="colophon-box">
+          <span data-lang-es>{COLOPHON.es}</span>
+          <span data-lang-en hidden>{COLOPHON.en}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEE ALSO & AUTHOR -->
+    <section class="man-section" id="see-also" aria-labelledby="sh-seealso">
+      <h2 id="sh-seealso" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.seeAlso}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.seeAlso}</span>
+      </h2>
+
+      <div class="man-indent">
+        <p class="man-p">
+          <strong>GitHub:</strong>{' '}
+          <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">
+            {CONTACT.githubUrl}
+          </a>
+          {' · '}
+          <strong>PyPI:</strong>{' '}
+          <a href={CONTACT.pypiUrl} target="_blank" rel="noopener noreferrer">
+            {CONTACT.pypiUrl}
+          </a>
+          {CONTACT.linkedinUrl && (
+            <>
+              {' · '}
+              <strong>LinkedIn:</strong>{' '}
+              <a href={CONTACT.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                {CONTACT.linkedinLabel}
+              </a>
+            </>
+          )}
+        </p>
+
+        <p class="man-p no-print" data-lang-es>
+          Atajos experimentales: activa <strong>[ ♪ 0dB ]</strong> para síntesis óptica al recorrer los
+          lenguajes, presiona <kbd>`</kbd> para la terminal Debian o prueba{' '}
+          <a href="/man" target="_blank" rel="noopener"><code>/man</code></a> (formato ANSI para{' '}
+          <code>curl</code>).
+        </p>
+        <p class="man-p no-print" data-lang-en hidden>
+          Experimental controls: toggle <strong>[ ♪ 0dB ]</strong> for optical Web Audio pulses across
+          language pills, press <kbd>`</kbd> for the Debian shell, or open{' '}
+          <a href="/man" target="_blank" rel="noopener"><code>/man</code></a> (ANSI endpoint for{' '}
+          <code>curl</code>).
+        </p>
+
+        <p class="man-p print-only">
+          <code>zaid@debian:~$ xdg-open {CONTACT.websiteUrl}</code>
+        </p>
+      </div>
+    </section>
+
+    <!-- Pie de página estilo groff -man -->
+    <footer class="man-footer">
+      <span>{CONTACT.osRelease}</span>
+      <span>{CONTACT.location}</span>
+      <strong>{CONTACT.manualSection}</strong>
+    </footer>
+  </main>
+
+  <script>
+    type Lang = 'es' | 'en';
+    type Theme = 'paper' | 'phosphor';
+
+    const html = document.documentElement;
+    const langBtn = document.querySelector<HTMLButtonElement>('[data-lang-toggle]');
+    const langIndicator = document.querySelector<HTMLElement>('[data-lang-indicator]');
+    const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    const themeIndicator = document.querySelector<HTMLElement>('[data-theme-indicator]');
+    const pdfLink = document.querySelector<HTMLAnchorElement>('[data-pdf-link]');
+    const audioBtn = document.querySelector<HTMLButtonElement>('[data-audio-toggle]');
+    const audioIndicator = document.querySelector<HTMLElement>('[data-audio-indicator]');
+    const fpsTicker = document.querySelector<HTMLElement>('[data-fps-ticker]');
+
+    const oscViewport = document.querySelector<HTMLElement>('[data-oscilloscope-viewport]');
+    const oscToggle = document.querySelector<HTMLButtonElement>('[data-oscilloscope-toggle]');
+    const oscState = document.querySelector<HTMLElement>('[data-osc-state]');
+
+    // Matriz políglota interactiva + pista óptica
+    const langPills = document.querySelectorAll<HTMLButtonElement>('[data-lang-pill]');
+    const resetFilterBtn = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
+    const filterEntries = document.querySelectorAll<HTMLElement>('[data-entry-langs]');
+    const opticalReadout = document.querySelector<HTMLElement>('[data-optical-readout]');
+    const opticalBarsWrap = document.querySelector<HTMLElement>('[data-optical-bars]');
+    const opticalBars = document.querySelectorAll<HTMLElement>('.optical-bar');
+
+    let activeFilter: string | null = null;
+    let audioEnabled = false;
+    let audioCtx: AudioContext | null = null;
+
+    const DEFAULT_HINT = {
+      es: 'Pulsa un lenguaje para aislar la señal en proyectos · [TODOS] limpia el filtro',
+      en: 'Click a language pill to isolate signal across projects · [ALL] resets',
+    };
+
+    // Micro-sintetizador óptico estilo Norman McLaren / Ryoji Ikeda (0 archivos externos)
+    function playOpticalPulse(freq: number, duration = 0.055) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const sub = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(freq * 0.5, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        sub.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        sub.start(now);
+        osc.stop(now + duration + 0.01);
+        sub.stop(now + duration + 0.01);
+      } catch {}
+    }
+
+    function animateOpticalBars(seedFreq: number) {
+      if (!opticalBarsWrap) return;
+      opticalBarsWrap.dataset.pulsing = 'true';
+      opticalBars.forEach((bar, i) => {
+        const h = 3 + Math.round((Math.abs(Math.sin(seedFreq * 0.03 + i * 0.9)) * 11));
+        bar.style.height = `${h}px`;
+      });
+    }
+
+    function updateReadoutForPill(pill: HTMLButtonElement | null) {
+      if (!opticalReadout) return;
+      const currentLang: Lang = html.dataset.lang === 'en' ? 'en' : 'es';
+
+      if (!pill) {
+        opticalReadout.textContent = DEFAULT_HINT[currentLang];
+        if (opticalBarsWrap) opticalBarsWrap.dataset.pulsing = 'false';
+        return;
+      }
+
+      const code = pill.dataset.code ?? 'CH';
+      const name = pill.dataset.name ?? '';
+      const freq = Number(pill.dataset.freq ?? '440');
+      const ctx = currentLang === 'en' ? pill.dataset.ctxEn : pill.dataset.ctxEs;
+
+      opticalReadout.innerHTML = '';
+      const strong = document.createElement('strong');
+      strong.textContent = `[CH_${code} · ${freq.toFixed(1)}Hz · ${name}] `;
+      const span = document.createElement('span');
+      span.textContent = ctx ?? '';
+      opticalReadout.append(strong, span);
+      animateOpticalBars(freq);
+    }
+
+    function applySignalFilter(langId: string | null) {
+      activeFilter = langId;
+      resetFilterBtn?.setAttribute('data-active', String(langId === null));
+
+      let activePillEl: HTMLButtonElement | null = null;
+      langPills.forEach((pill) => {
+        const isSelected = pill.dataset.langPill === langId;
+        pill.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) activePillEl = pill;
+      });
+
+      filterEntries.forEach((entry) => {
+        if (!langId) {
+          delete entry.dataset.filterState;
+          return;
+        }
+        const list = (entry.dataset.entryLangs ?? '').split(',');
+        entry.dataset.filterState = list.includes(langId) ? 'match' : 'dim';
+      });
+
+      updateReadoutForPill(activePillEl);
+    }
+
+    langPills.forEach((pill) => {
+      pill.addEventListener('mouseenter', () => {
+        const freq = Number(pill.dataset.freq ?? '440');
+        playOpticalPulse(freq, 0.045);
+        updateReadoutForPill(pill);
+      });
+
+      pill.addEventListener('mouseleave', () => {
+        const selected = activeFilter
+          ? document.querySelector<HTMLButtonElement>(`[data-lang-pill="${activeFilter}"]`)
+          : null;
+        updateReadoutForPill(selected);
+      });
+
+      pill.addEventListener('click', () => {
+        const id = pill.dataset.langPill ?? null;
+        const freq = Number(pill.dataset.freq ?? '440');
+        playOpticalPulse(freq * 1.25, 0.075);
+        applySignalFilter(activeFilter === id ? null : id);
+      });
+    });
+
+    resetFilterBtn?.addEventListener('click', () => {
+      playOpticalPulse(220, 0.05);
+      applySignalFilter(null);
+    });
+
+    audioBtn?.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      audioBtn.setAttribute('aria-pressed', String(audioEnabled));
+      if (audioIndicator) {
+        audioIndicator.textContent = audioEnabled ? '♪ SYNTH' : '♪ 0dB';
+      }
+      if (audioEnabled) {
+        playOpticalPulse(523.25, 0.07);
+      }
+    });
+
+    // Contador óptico de fotogramas a 12 FPS en la barra superior
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion && fpsTicker) {
+      let frame = 1;
+      setInterval(() => {
+        if (document.hidden || oscViewport?.dataset.paused === 'true') return;
+        frame = (frame % 8) + 1;
+        fpsTicker.textContent = `FRM 0${frame} // 12FPS`;
+      }, 1000 / 12);
+    }
+
+    function applyLang(lang: Lang) {
+      html.dataset.lang = lang;
+      html.lang = lang;
+      try {
+        localStorage.setItem('zaid_cv_lang', lang);
+      } catch {}
+
+      document.querySelectorAll<HTMLElement>('[data-lang-es]').forEach((el) => {
+        el.hidden = lang !== 'es';
+      });
+      document.querySelectorAll<HTMLElement>('[data-lang-en]').forEach((el) => {
+        el.hidden = lang !== 'en';
+      });
+
+      if (langIndicator) {
+        langIndicator.textContent = `--lang=${lang}`;
+      }
+      if (pdfLink) {
+        pdfLink.href = lang === 'en' ? '/cv-zaid-en.pdf' : '/cv-zaid-es.pdf';
+        pdfLink.download =
+          lang === 'en' ? 'Zaid_Yoharam_Gonzalez_CV_EN.pdf' : 'Zaid_Yoharam_Gonzalez_CV_ES.pdf';
+      }
+      const selected = activeFilter
+        ? document.querySelector<HTMLButtonElement>(`[data-lang-pill="${activeFilter}"]`)
+        : null;
+      updateReadoutForPill(selected);
+      updateOscLabel();
+    }
+
+    function applyTheme(theme: Theme) {
+      html.dataset.theme = theme;
+      try {
+        localStorage.setItem('zaid_cv_theme', theme);
+      } catch {}
+      if (themeIndicator) {
+        themeIndicator.textContent = theme === 'phosphor' ? '◑ phosphor' : '◐ paper';
+      }
+    }
+
+    function updateOscLabel() {
+      if (!oscState || !oscViewport) return;
+      const paused = oscViewport.dataset.paused === 'true';
+      const lang = (html.dataset.lang === 'en' ? 'en' : 'es') as Lang;
+      oscState.textContent = paused ? (lang === 'en' ? 'PAUSED' : 'PAUSA') : '12 FPS';
+    }
+
+    // Sincronizar estado inicial cargado en <head>
+    applyLang(html.dataset.lang === 'en' ? 'en' : 'es');
+    applyTheme(html.dataset.theme === 'phosphor' ? 'phosphor' : 'paper');
+
+    langBtn?.addEventListener('click', () => {
+      const next: Lang = html.dataset.lang === 'en' ? 'es' : 'en';
+      playOpticalPulse(440, 0.05);
+      applyLang(next);
+    });
+
+    themeBtn?.addEventListener('click', () => {
+      const next: Theme = html.dataset.theme === 'phosphor' ? 'paper' : 'phosphor';
+      playOpticalPulse(330, 0.05);
+      applyTheme(next);
+    });
+
+    oscToggle?.addEventListener('click', () => {
+      if (!oscViewport) return;
+      const nextPaused = oscViewport.dataset.paused !== 'true';
+      oscViewport.dataset.paused = String(nextPaused);
+      oscToggle.setAttribute('aria-pressed', String(nextPaused));
+      updateOscLabel();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeFilter) {
+        applySignalFilter(null);
+      }
+    });
+
+    // Eventos disparados desde la consola interactiva (`lang en`, `theme phosphor`)
+    window.addEventListener('zaid:set-lang', (e: Event) => {
+      const detail = (e as CustomEvent<Lang>).detail;
+      if (detail === 'es' || detail === 'en') applyLang(detail);
+    });
+
+    window.addEventListener('zaid:set-theme', (e: Event) => {
+      const detail = (e as CustomEvent<Theme>).detail;
+      if (detail === 'paper' || detail === 'phosphor') applyTheme(detail);
+    });
+  </script>
+</Layout>
