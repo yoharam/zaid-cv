@@ -298,7 +298,7 @@ ${lines}
     if (lower === 'curl /man' || lower.startsWith('curl ')) {
       appendBlock(
         cmd,
-        `<pre class="console-pre">Endpoint estático ANSI compilado en <a href="/man" target="_blank" rel="noopener">/man</a> (0 cold-starts):
+        `<pre class="console-pre">Endpoint estático ANSI compilado en <a href="./man" target="_blank" rel="noopener">/man</a> (0 cold-starts):
   $ curl -sL \${window.location.origin}/man | less -R</pre>`.replace(
           '${window.location.origin}',
           escapeHtml(window.location.origin)

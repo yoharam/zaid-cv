@@ -20,8 +20,8 @@ import {
 
 <Layout>
   <!-- Barra fija experimental: contador 12FPS + audio óptico + consola ` + idioma + tema + [ ↓ PDF ] -->
-  <div class="top-toolbar" role="toolbar" aria-label="Controles del manual ZAID(1)">
-    <div class="top-toolbar-inner">
+  <header class="top-toolbar">
+    <div class="top-toolbar-inner" role="toolbar" aria-label="Controles del manual ZAID(1)">
       <div class="toolbar-left">
         <a href="#top" class="man-badge">{CONTACT.manualSection}</a>
         <span class="fps-ticker" data-fps-ticker aria-hidden="true">FRM 01 // 12FPS</span>
@@ -76,7 +76,7 @@ import {
         </button>
 
         <a
-          href="/cv-zaid-es.pdf"
+          href="./cv-zaid-es.pdf"
           download="Zaid_Yoharam_Gonzalez_CV_ES.pdf"
           class="tool-btn tool-btn-pdf"
           data-pdf-link
@@ -87,13 +87,13 @@ import {
         </a>
       </div>
     </div>
-  </div>
+  </header>
 
   <!-- Easter Egg: Consola desplegable tipo Quake/Guake con tecla ` -->
   <DropConsole />
 
   <!-- Documento principal semántico de una sola columna -->
-  <main id="top" class="man-page">
+  <main id="top" class="man-page" tabindex="-1">
     <!-- Encabezado clásico de man(1) -->
     <div class="man-banner-line" aria-hidden="true">
       <strong>{CONTACT.manualSection}</strong>
@@ -527,13 +527,13 @@ import {
         <p class="man-p no-print" data-lang-es>
           Atajos experimentales: activa <strong>[ ♪ 0dB ]</strong> para síntesis óptica al recorrer los
           lenguajes, presiona <kbd>`</kbd> para la terminal Debian o prueba{' '}
-          <a href="/man" target="_blank" rel="noopener"><code>/man</code></a> (formato ANSI para{' '}
+          <a href="./man" target="_blank" rel="noopener"><code>/man</code></a> (formato ANSI para{' '}
           <code>curl</code>).
         </p>
         <p class="man-p no-print" data-lang-en hidden>
           Experimental controls: toggle <strong>[ ♪ 0dB ]</strong> for optical Web Audio pulses across
           language pills, press <kbd>`</kbd> for the Debian shell, or open{' '}
-          <a href="/man" target="_blank" rel="noopener"><code>/man</code></a> (ANSI endpoint for{' '}
+          <a href="./man" target="_blank" rel="noopener"><code>/man</code></a> (ANSI endpoint for{' '}
           <code>curl</code>).
         </p>
 
@@ -556,6 +556,22 @@ import {
     type Theme = 'paper' | 'phosphor';
 
     const html = document.documentElement;
+
+    // Sincroniza la altura real de la toolbar (que wrap-ea en móvil) con la
+    // variable CSS --toolbar-height para posicionar la consola drop-down.
+    const toolbarEl = document.querySelector<HTMLElement>('.top-toolbar');
+    if (toolbarEl) {
+      const syncToolbarHeight = () => {
+        html.style.setProperty('--toolbar-height', `${toolbarEl.offsetHeight}px`);
+      };
+      syncToolbarHeight();
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(syncToolbarHeight).observe(toolbarEl);
+      } else {
+        window.addEventListener('resize', syncToolbarHeight);
+      }
+    }
+
     const langBtn = document.querySelector<HTMLButtonElement>('[data-lang-toggle]');
     const langIndicator = document.querySelector<HTMLElement>('[data-lang-indicator]');
     const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
@@ -746,7 +762,7 @@ import {
         langIndicator.textContent = `--lang=${lang}`;
       }
       if (pdfLink) {
-        pdfLink.href = lang === 'en' ? '/cv-zaid-en.pdf' : '/cv-zaid-es.pdf';
+        pdfLink.href = lang === 'en' ? './cv-zaid-en.pdf' : './cv-zaid-es.pdf';
         pdfLink.download =
           lang === 'en' ? 'Zaid_Yoharam_Gonzalez_CV_EN.pdf' : 'Zaid_Yoharam_Gonzalez_CV_ES.pdf';
       }

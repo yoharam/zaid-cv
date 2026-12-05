@@ -86,19 +86,14 @@ export interface OtherProject {
  * (MLP y YOLOv8), paquetes de PyPI y pruebas de código están verificados.
  *
  * PENDIENTES que NO se inventan (deben pedirse a Zaid):
- *   - CONTACT.email ............ correo real (hoy vacío a propósito)
- *   - LANGS_LINE (nivel EN) .... nivel de inglés
  *   - Certificaciones/cursos ... aún no proporcionados
- *   - 92.7 % del clasificador .. aclarar si es sobre un conjunto de prueba separado
- *   - ALSA POS ................. año, stack real, módulos, nombre del cliente y usuarios
  */
 export const CONTACT: ContactConfig = {
   fullName: 'Zaid Yoharam González Báez',
   unixCommand: 'zaid',
   manualSection: 'ZAID(1)',
   location: 'Jalisco, México',
-  // [TODO] Correo pendiente: Zaid aún no lo proporciona. NO se inventa; se oculta hasta que lo dé.
-  email: '',
+  email: 'zaidgonzalezbaez@gmail.com',
   phone: '33 3033 3699',
   phoneHref: 'tel:+523330333699',
   githubUrl: 'https://github.com/yoharam',
@@ -106,8 +101,8 @@ export const CONTACT: ContactConfig = {
   pypiUrl: 'https://pypi.org/project/aether-linux/',
   linkedinUrl: 'https://www.linkedin.com/in/zaid-gonzalez-3a85012b4/',
   linkedinLabel: 'linkedin.com/in/zaid-gonzalez-3a85012b4',
-  websiteUrl: 'https://github.com/yoharam', // [TODO] Cambia por tu dominio cuando despliegues (ej. https://zaid.dev)
-  websiteLabel: 'github.com/yoharam',
+  websiteUrl: 'https://yoharam.github.io/zaid-cv/',
+  websiteLabel: 'yoharam.github.io/zaid-cv',
   osRelease: 'Debian GNU/Linux · Manual 2026.12',
 };
 
@@ -418,12 +413,12 @@ export const HERO_HIGHLIGHTS: HeroHighlight[] = [
   },
   {
     metric: {
-      es: '4,700 tickets · 92.7 % precisión',
-      en: '4,700 tickets · 92.7 % accuracy',
+      es: '4,700 tickets · 92.7 % accuracy (hold-out)',
+      en: '4,700 tickets · 92.7 % accuracy (hold-out)',
     },
     label: {
-      es: 'Clasificador MLP (Go + Python) entrenado y evaluado con 4,700 tickets reales de soporte hospitalario, con precisión de 92.7 %.',
-      en: 'MLP classifier (Go + Python) trained and evaluated on 4,700 real hospital support tickets, achieving 92.7 % accuracy.',
+      es: 'Clasificador MLP (Go + Python) entrenado y evaluado con 4,700 tickets reales de soporte hospitalario; 92.7 % accuracy sobre test set hold-out separado.',
+      en: 'MLP classifier (Go + Python) trained and evaluated on 4,700 real hospital support tickets; 92.7 % accuracy on held-out test set.',
     },
   },
   {
@@ -502,7 +497,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     bullets: {
       es: [
         'Desarrollé e implementé en el hospital el Sistema Clasificador de Tickets con IA (Go, Python, React y PostgreSQL/PLpgSQL), integrando un Perceptrón Multicapa (MLP, red neuronal feedforward) para clasificar y canalizar incidencias automáticamente.',
-        'El clasificador MLP fue entrenado y evaluado con 4,700 tickets reales de soporte hospitalario, alcanzando 92.7 % de precisión en la clasificación automática.',
+        'El clasificador MLP fue entrenado y evaluado con 4,700 tickets reales de soporte hospitalario, alcanzando 92.7 % accuracy sobre test set hold-out separado.',
         'Construí y operé en producción CIASISSSTE 2026 para el Congreso Médico 2026 (~200 participantes), automatizando registro, validación de asistencia y emisión de certificados digitales en tiempo real.',
         'Arquitecté la Bitácora Clínica de Radioterapia (Next.js 16, React 19, Express 5, node:sqlite) para operación autónoma en LAN sin internet, con hashing scrypt + timingSafeEqual, auditoría inmutable con IP firmada por HMAC e integración API personal.v1 (SIPAC). La usan 6 personas que capturan y 10 que la consultan a diario.',
         'Desarrollé la plataforma de Notificación de Eventos Adversos y Centinela (Laravel 12, Livewire 4, Spatie Permission) junto con su tablero directivo de analítica clínica (Python, Streamlit, Plotly) para caídas, IAAS y medicación.',
@@ -510,7 +505,7 @@ export const EXPERIENCES: ExperienceItem[] = [
       ],
       en: [
         'Built and deployed an AI-powered Hospital Ticket Classification platform (Go, Python, React, PostgreSQL/PLpgSQL) used in hospital operations, integrating a feedforward Multilayer Perceptron (MLP) neural network to classify incoming support tickets.',
-        'The MLP classifier was trained and evaluated on 4,700 real hospital support tickets, reaching 92.7 % accuracy in automatic classification.',
+        'The MLP classifier was trained and evaluated on 4,700 real hospital support tickets, reaching 92.7 % accuracy on a held-out test set.',
         'Developed and operated CIASISSSTE 2026 in live production for the 2026 Medical Congress (~200 attendees), automating check-in verification and real-time digital certificate issuance.',
         'Engineered the Radiotherapy Patient Logbook (Next.js 16, React 19, Express 5, node:sqlite) for offline-capable hospital LAN operation with scrypt + timingSafeEqual auth, HMAC-signed IP audit trails, and SIPAC personal.v1 integration. Used by 6 staff who capture and 10 who consult it daily.',
         'Delivered the Adverse & Sentinel Clinical Event Reporting platform (Laravel 12, Livewire 4, Spatie Permission) paired with an executive analytics dashboard (Python, Streamlit, Plotly) tracking falls, HAIs (IAAS), and medication safety.',
@@ -555,34 +550,32 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'alsa-pos-freelance',
     period: {
-      // [TODO] Año de inicio de ALSA POS: pedir a Zaid (no se muestra placeholder inventado).
-      es: '',
-      en: '',
+      es: 'Sep 2025',
+      en: 'Sep 2025',
     },
     role: {
       es: 'Desarrollador Freelance',
       en: 'Freelance Developer',
     },
     organization: {
-      es: 'Negocio de detallado automotriz (México) · Cliente real',
-      en: 'Auto-detailing business (Mexico) · Real client',
+      es: 'Detallado Automotriz (Guadalajara, México) · Cliente real',
+      en: 'Auto-Detailing Business (Guadalajara, Mexico) · Real client',
     },
-    location: 'México',
-    // [TODO] Stack real de ALSA POS: pedir a Zaid (no se inventan tecnologías).
-    langs: [],
-    flags: ['PWA offline-first', 'Cliente real (comercio)'],
+    location: 'Guadalajara, Jalisco, MX',
+    langs: ['typescript', 'javascript', 'html-css', 'sql'],
+    flags: ['Next.js', 'NestJS', 'PWA offline-first', 'Cliente real (comercio)'],
     summary: {
-      es: 'Desarrollo freelance de un punto de venta (POS) para un comercio real de detallado automotriz, con operación offline-first y sincronización posterior.',
-      en: 'Freelance development of a point-of-sale (POS) for a real auto-detailing commerce, with offline-first operation and later sync.',
+      es: 'Desarrollo freelance de un punto de venta (POS) PWA offline-first para un negocio de detallado automotriz en Guadalajara: operación diaria de ventas y cortes sin conexión, sincronización automática al recuperar internet.',
+      en: 'Freelance offline-first PWA POS for an auto-detailing business in Guadalajara: daily sales and end-of-day closing working offline, auto-sync when connectivity returns.',
     },
     bullets: {
       es: [
-        'Construí un POS PWA offline-first para un negocio de detallado automotriz en México: ventas y operación diaria funcionando sin conexión, con sincronización al recuperar internet.',
-        // [TODO] Módulos, stack y año de ALSA POS: pedir a Zaid (no se inventan tecnologías ni fechas).
+        'Construí un POS PWA offline-first (Next.js + NestJS) para un negocio de detallado automotriz en Guadalajara: ventas, inventario y cortes diarios funcionando 100% sin conexión, con sincronización automática al recuperar internet.',
+        'Stack: Next.js (frontend), NestJS (API), IndexedDB/SQLite local, Service Workers para cacheo offline, despliegue en VPS propio.',
       ],
       en: [
-        'Built an offline-first PWA POS for an auto-detailing business in Mexico: sales and daily operations working without connectivity, syncing once back online.',
-        // [TODO] Modules, stack and year of ALSA POS: ask Zaid (no technologies or dates invented).
+        'Built an offline-first PWA POS (Next.js + NestJS) for an auto-detailing business in Guadalajara: sales, inventory, and daily closing working 100% offline, with auto-sync on reconnection.',
+        'Stack: Next.js (frontend), NestJS (API), local IndexedDB/SQLite, Service Workers for offline caching, self-hosted VPS deployment.',
       ],
     },
   },
@@ -641,16 +634,16 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
       es: [
         'Arquitectura políglota que combina servicios backend de alto rendimiento en Go, interfaz operativa en React y persistencia avanzada en PostgreSQL / PLpgSQL.',
         'Servicio de inferencia en Python basado en una red neuronal artificial feedforward (Perceptrón Multicapa / MLP) entrenada para categorizar incidencias hospitalarias sin intervención manual.',
-        'Clasificador MLP entrenado y evaluado con 4,700 tickets reales de soporte hospitalario, con precisión de 92.7 %.',
+        'Clasificador MLP entrenado y evaluado con 4,700 tickets reales de soporte hospitalario; 92.7 % accuracy sobre test set hold-out separado.',
       ],
       en: [
         'Polyglot system pairing high-concurrency Go backend services with an interactive React frontend and PostgreSQL / PLpgSQL persistence.',
         'Python neural inference pipeline running a feedforward Multilayer Perceptron (MLP) model to classify and route incoming hospital tickets automatically.',
-        'MLP classifier trained and evaluated on 4,700 real hospital support tickets, achieving 92.7 % accuracy.',
+        'MLP classifier trained and evaluated on 4,700 real hospital support tickets; 92.7 % accuracy on held-out test set.',
       ],
     },
     verificationProof:
-      'En operación hospitalaria: clasificador MLP entrenado y evaluado con 4,700 tickets reales, precisión de 92.7 % (Go + Python MLP + React + PostgreSQL).',
+      'En operación hospitalaria: clasificador MLP entrenado y evaluado con 4,700 tickets reales, 92.7 % accuracy en hold-out test set (Go + Python MLP + React + PostgreSQL).',
   },
   {
     id: 'ciasissste-2026',
@@ -787,30 +780,59 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
       en: 'ALSA POS — Offline-First PWA Point-of-Sale for an Auto-Detailing Business',
     },
     repoLabel: 'repo privado: cliente real (comercio, no hospital)',
-    secondaryLabel: 'PWA offline-first · demo disponible bajo solicitud',
-    // [TODO] Año de ALSA POS: pedir a Zaid (no se muestra placeholder inventado).
-    year: '',
-    langs: [],
-    // [TODO] Stack real de ALSA POS: no se encontró el repo local; pedir a Zaid (no se inventan tecnologías).
-    stack: ['PWA offline-first'],
+    secondaryLabel: 'PWA offline-first · Next.js + NestJS · Sep 2025',
+    year: '2025',
+    langs: ['typescript', 'javascript', 'html-css', 'sql'],
+    stack: ['Next.js', 'NestJS', 'IndexedDB / SQLite', 'Service Workers', 'PWA offline-first', 'VPS self-hosted'],
     privateRepo: true,
     synopsis: {
-      es: 'Punto de venta progresivo (PWA) para un negocio de detallado automotriz en México: ventas y operación diaria funcionando sin conexión y sincronizando después.',
-      en: 'Progressive point-of-sale (PWA) for an auto-detailing business in Mexico: sales and daily operations working offline and syncing afterwards.',
+      es: 'Punto de venta progresivo (PWA) para un negocio de detallado automotriz en Guadalajara: ventas, inventario y cortes diarios funcionando 100% sin conexión, sincronización automática al recuperar internet.',
+      en: 'Progressive point-of-sale (PWA) for an auto-detailing business in Guadalajara: sales, inventory, and daily closing working 100% offline, auto-sync on reconnection.',
     },
     architecture: {
       es: [
-        'Cliente real y comercial (no hospitalario): operación de un comercio real con ventas y cortes diarios.',
-        'PWA offline-first: la operación diaria funciona sin internet y sincroniza los datos al recuperar la conexión.',
-        // [TODO] Módulos y stack reales de ALSA POS: pedir a Zaid (no se inventan tecnologías ni fechas).
+        'Cliente real y comercial (no hospitalario): operación diaria de un comercio de detallado automotriz en Guadalajara con ventas y cortes de caja.',
+        'PWA offline-first: la operación diaria funciona sin internet (IndexedDB/SQLite local + Service Workers) y sincroniza los datos al recuperar la conexión.',
+        'Frontend en Next.js (React), API en NestJS (TypeScript), despliegue en VPS propio con HTTPS y certificados automáticos.',
       ],
       en: [
-        'Real, commercial client (not healthcare): daily shop operations with sales and end-of-day closing.',
-        'Offline-first PWA: daily operation works without internet and syncs once connectivity returns.',
-        // [TODO] Real modules and stack of ALSA POS: ask Zaid (no technologies or dates invented).
+        'Real commercial client (non-healthcare): daily operations of an auto-detailing shop in Guadalajara with sales and end-of-day closing.',
+        'Offline-first PWA: daily operation works offline (local IndexedDB/SQLite + Service Workers) and syncs once connectivity returns.',
+        'Next.js frontend, NestJS API (TypeScript), self-hosted VPS deployment with HTTPS and automatic certificates.',
       ],
     },
-    verificationProof: 'Repo privado, demo disponible bajo solicitud · [TODO: captura/GIF de ALSA POS]',
+    verificationProof: 'Repo privado, demo disponible bajo solicitud · Next.js + NestJS + PWA offline-first en producción real Sep 2025',
+  },
+  {
+    id: 'sicat',
+    manRef: 'sicat(1)',
+    title: {
+      es: 'SICAT — Plataforma de Microservicios Hospitalaria (TypeScript)',
+      en: 'SICAT — Hospital Microservice Platform (TypeScript)',
+    },
+    repoLabel: 'repo institucional privado: yoharam/sicat-web + yoharam/sicat-api',
+    secondaryLabel: '~30 usuarios diarios · En operación hospitalaria',
+    year: '2025',
+    langs: ['typescript', 'javascript', 'sql'],
+    stack: ['TypeScript', 'Node.js', 'Microservices Architecture', 'Inter-service Communication', 'PostgreSQL'],
+    privateRepo: true,
+    synopsis: {
+      es: 'Plataforma hospitalaria basada en arquitectura de microservicios (sicat-web + sicat-api) para comunicación inter-servicios, usada por ~30 personas diarias en operación real en ISSSTE.',
+      en: 'Hospital platform built on microservice architecture (sicat-web + sicat-api) for inter-service communication, used by ~30 people daily in live ISSSTE operation.',
+    },
+    architecture: {
+      es: [
+        'Arquitectura de microservicios en TypeScript: sicat-web (frontend) + sicat-api (gateway/servicios) con comunicación gRPC/REST entre servicios.',
+        'Diseño de contratos de API versionados, observabilidad distribuida (logs, métricas, tracing) y despliegue en infraestructura hospitalaria on-prem.',
+        'En operación activa: alimentado por ~30 usuarios diarios (personal médico, administrativo, TI) en el HR/HAE Tlajomulco.',
+      ],
+      en: [
+        'TypeScript microservice architecture: sicat-web (frontend) + sicat-api (gateway/services) with gRPC/REST inter-service communication.',
+        'Versioned API contracts, distributed observability (logs, metrics, tracing), and deployment on hospital on-prem infrastructure.',
+        'Active in production: serving ~30 daily users (medical, administrative, IT staff) at HR/HAE Tlajomulco.',
+      ],
+    },
+    verificationProof: 'En operación hospitalaria ISSSTE: sicat-web + sicat-api en TypeScript, ~30 usuarios diarios, arquitectura de microservicios on-prem',
   },
 ];
 
@@ -862,10 +884,9 @@ export const EDUCATION: EducationItem[] = [
 ];
 
 // Línea de idiomas para el encabezado/sección de educación.
-// [TODO] Nivel de inglés pendiente: Zaid no lo ha indicado; no se muestra hasta confirmar.
 export const LANGS_LINE = {
-  es: 'ES (nativo)',
-  en: 'ES (native)',
+  es: 'ES (nativo) · EN (B1 — lectura técnica)',
+  en: 'ES (native) · EN (B1 — technical reading)',
 };
 
 export const COLOPHON = {
