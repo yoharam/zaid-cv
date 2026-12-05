@@ -1,10 +1,14 @@
 ---
-import { CAPABILITIES, CONTACT, HERO_CONTENT, IMPLEMENTATIONS } from '../data/cv';
+import { CONTACT, HERO_CONTENT, IMPLEMENTATIONS, LANGUAGES_MATRIX } from '../data/cv';
 
 const consolePayload = {
   contact: CONTACT,
   synopsis: HERO_CONTENT,
-  stack: Object.fromEntries(CAPABILITIES.map((c) => [c.flag.replace(/^--/, ''), c.items])),
+  // Matriz políglota consolidada (CAPABILITIES eliminada): stack técnico real
+  // extraído de LANGUAGES_MATRIX, con label + contexto ES/EN por tecnología.
+  stack: Object.fromEntries(
+    LANGUAGES_MATRIX.map((l) => [l.id, [l.label, l.context.es, l.context.en]])
+  ),
   repos: IMPLEMENTATIONS.map((imp) => ({
     man: imp.manRef,
     year: imp.year,
@@ -212,7 +216,7 @@ AUTHOR
           engineer: data.contact.fullName,
           os_preference: 'Debian GNU/Linux',
           pypi_package: 'aether-linux@1.0.3',
-          capabilities: data.stack,
+          stack: data.stack,
         },
         null,
         2

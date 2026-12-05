@@ -9,7 +9,7 @@
   --bg-hero: #ede8da;
   --ink: #121211;
   --ink-secondary: #3e3c37;
-  --ink-muted: #6b675e;
+  --ink-muted: #57534a;
   --rule: #c9c3b3;
   --rule-strong: #121211;
   --accent: #bf3617;
@@ -628,7 +628,7 @@ html[data-theme='phosphor'] .matrix-reset-btn[data-active='true'] {
   color: var(--ink);
   border: 1px solid var(--rule-strong);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1;
   padding: 0;
   box-shadow: 2px 2px 0 var(--rule);
@@ -700,12 +700,12 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
 /* Variante compacta para proyectos, experiencia y capabilities (mismo ADN visual) */
 .exp-pill-compact .exp-pill-code {
   padding: 0.24rem 0.32rem;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
 }
 
 .exp-pill-compact .exp-pill-label {
   padding: 0.24rem 0.46rem;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
 }
 
 .exp-pill-compact:hover {
@@ -960,7 +960,66 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
 }
 
 /* ==========================================================================
-   CAPABILITIES (Con el mismo sistema de pills experimentales)
+   OTROS PROYECTOS / OTHER PROJECTS
+   ========================================================================== */
+.other-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.other-project-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--accent);
+}
+
+.other-project-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.other-project-detail {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* Nota de repos privados */
+.private-repo-note {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* Línea de idiomas (LANGS) en educación */
+.langs-line {
+  margin-top: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.langs-label {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 0.3rem;
+}
+
+/* Línea de contacto consolidada */
+.contact-line {
+  font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   CAPABILITIES (sección eliminada — reglas kept como referencia, no usadas)
    ========================================================================== */
 .cap-dl {
   margin: 0;
@@ -1069,6 +1128,18 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
   .oscilloscope-strip {
     width: calc(128px * 8);
     height: 128px;
+  }
+
+  /* Legibilidad: etiquetas/chips ≥ 12px en móvil */
+  .exp-pill,
+  .exp-pill-label {
+    font-size: 0.8rem;
+  }
+  .exp-pill-compact .exp-pill-label {
+    font-size: 0.8rem;
+  }
+  .cmd-chip {
+    font-size: 0.78rem;
   }
 }
 
