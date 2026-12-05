@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import {
-  CAPABILITIES,
   CONTACT,
   EDUCATION,
   EXPERIENCES,
   HERO_CONTENT,
   HERO_HIGHLIGHTS,
   IMPLEMENTATIONS,
+  LANGS_LINE,
+  OTHER_PROJECTS,
   UI_LABELS,
   type Lang,
 } from '../src/data/cv';
@@ -39,7 +40,7 @@ function buildPdfForLang(lang: Lang, outPath: string): Promise<number> {
         Author: CONTACT.fullName,
         Subject: cleanText(HERO_CONTENT[lang].nameLine),
         Keywords:
-          'Full-Stack, Systems Engineer, Linux, Python, TypeScript, Next.js, Express, Laravel, FastAPI, YOLOv8, SQLite, Security',
+          'Full-Stack, Systems Engineering Student, Linux, Python, TypeScript, Next.js, Express, Laravel, FastAPI, YOLOv8, SQLite, Security',
       },
     });
 
@@ -59,9 +60,9 @@ function buildPdfForLang(lang: Lang, outPath: string): Promise<number> {
     };
 
     const drawSectionHeading = (title: string) => {
-      ensureSpace(32);
-      doc.y += 4.5;
-      doc.font('Courier-Bold').fontSize(8.8).fillColor('#000000');
+      ensureSpace(26);
+      doc.y += 3;
+      doc.font('Courier-Bold').fontSize(8.6).fillColor('#000000');
       doc.text(cleanText(title.toUpperCase()), leftX, doc.y, { width: pageWidth });
       doc
         .moveTo(leftX, doc.y + 1)
@@ -69,7 +70,7 @@ function buildPdfForLang(lang: Lang, outPath: string): Promise<number> {
         .lineWidth(0.5)
         .strokeColor('#aaaaaa')
         .stroke();
-      doc.y += 4;
+      doc.y += 3;
     };
 
     // 1. Identidad & Contacto ATS (primera línea legible para cualquier parser)
@@ -105,108 +106,106 @@ function buildPdfForLang(lang: Lang, outPath: string): Promise<number> {
     );
 
     drawSectionHeading(UI_LABELS[lang].sections.description);
-    doc.font('Helvetica').fontSize(8.3).fillColor('#1a1a1a');
+    doc.font('Helvetica').fontSize(8.0).fillColor('#1a1a1a');
     HERO_CONTENT[lang].descriptionParagraphs.forEach((p, idx) => {
-      if (idx > 0) doc.y += 2.5;
-      doc.text(cleanText(p), indentX, doc.y, { width: indentWidth, lineGap: 0.8 });
+      if (idx > 0) doc.y += 1.8;
+      doc.text(cleanText(p), indentX, doc.y, { width: indentWidth, lineGap: 0.5 });
     });
 
     drawSectionHeading(UI_LABELS[lang].sections.highlights);
     HERO_HIGHLIGHTS.forEach((item) => {
-      ensureSpace(18);
-      doc.font('Helvetica-Bold').fontSize(8.2).fillColor('#000000');
+      ensureSpace(14);
+      doc.font('Helvetica-Bold').fontSize(8.0).fillColor('#000000');
       doc.text(cleanText(`•  ${item.metric[lang]} — `), indentX + 4, doc.y, {
         width: indentWidth - 4,
         continued: true,
       });
-      doc.font('Helvetica').fontSize(8.1).fillColor('#222222');
-      doc.text(cleanText(item.label[lang]), { lineGap: 0.6 });
+      doc.font('Helvetica').fontSize(7.9).fillColor('#222222');
+      doc.text(cleanText(item.label[lang]), { lineGap: 0.4 });
     });
 
     // 3. EXPERIENCE
     drawSectionHeading(UI_LABELS[lang].sections.experience);
     EXPERIENCES.forEach((exp, idx) => {
-      ensureSpace(64);
-      if (idx > 0) doc.y += 6;
+      ensureSpace(50);
+      if (idx > 0) doc.y += 4;
 
       const rowY = doc.y;
-      doc.font('Helvetica-Bold').fontSize(9.1).fillColor('#000000');
+      doc.font('Helvetica-Bold').fontSize(9.0).fillColor('#000000');
       doc.text(cleanText(exp.role[lang]), indentX, rowY, { width: indentWidth - 95 });
       const nextY = doc.y;
 
-      doc.font('Courier').fontSize(7.8).fillColor('#444444');
+      doc.font('Courier').fontSize(7.6).fillColor('#444444');
       doc.text(cleanText(exp.period[lang]), indentX, rowY, {
         width: indentWidth,
         align: 'right',
       });
       doc.y = Math.max(nextY, doc.y);
 
-      doc.font('Helvetica-Bold').fontSize(8.1).fillColor('#333333');
+      doc.font('Helvetica-Bold').fontSize(8.0).fillColor('#333333');
       doc.text(cleanText(`${exp.organization[lang]}  ·  ${exp.location}`), indentX, doc.y, {
         width: indentWidth,
       });
 
-      doc.y += 2;
-      doc.font('Helvetica').fontSize(8.3).fillColor('#1a1a1a');
+      doc.y += 1.5;
+      doc.font('Helvetica').fontSize(8.1).fillColor('#1a1a1a');
       exp.bullets[lang].forEach((b) => {
-        ensureSpace(22);
+        ensureSpace(18);
         doc.text(cleanText(`•  ${b}`), indentX + 4, doc.y, {
           width: indentWidth - 4,
-          lineGap: 0.8,
+          lineGap: 0.5,
         });
-        doc.y += 1.5;
+        doc.y += 1.0;
       });
     });
 
     // 4. IMPLEMENTATIONS / PROJECTS
     drawSectionHeading(UI_LABELS[lang].sections.implementations);
     IMPLEMENTATIONS.forEach((imp, idx) => {
-      ensureSpace(60);
-      if (idx > 0) doc.y += 5;
+      ensureSpace(46);
+      if (idx > 0) doc.y += 3;
 
       const rowY = doc.y;
-      doc.font('Courier-Bold').fontSize(8.5).fillColor('#000000');
+      doc.font('Courier-Bold').fontSize(8.3).fillColor('#000000');
       doc.text(cleanText(`${imp.manRef} — ${imp.title[lang]}`), indentX, rowY, {
         width: indentWidth - 42,
       });
       const nextY = doc.y;
 
-      doc.font('Courier').fontSize(7.8).fillColor('#444444');
+      doc.font('Courier').fontSize(7.6).fillColor('#444444');
       doc.text(imp.year, indentX, rowY, { width: indentWidth, align: 'right' });
       doc.y = Math.max(nextY, doc.y);
 
       const linksLine = [imp.repoLabel, imp.secondaryLabel, `[${imp.stack.join(', ')}]`]
         .filter(Boolean)
         .join('  ·  ');
-      doc.font('Courier').fontSize(7.3).fillColor('#333333');
+      doc.font('Courier').fontSize(7.1).fillColor('#333333');
       doc.text(cleanText(linksLine), indentX, doc.y, { width: indentWidth });
 
-      doc.y += 1.5;
-      doc.font('Helvetica').fontSize(8.2).fillColor('#1a1a1a');
-      doc.text(cleanText(imp.synopsis[lang]), indentX, doc.y, { width: indentWidth, lineGap: 0.8 });
+      doc.y += 1.0;
+      doc.font('Helvetica').fontSize(8.1).fillColor('#1a1a1a');
+      doc.text(cleanText(imp.synopsis[lang]), indentX, doc.y, { width: indentWidth, lineGap: 0.5 });
 
       imp.architecture[lang].forEach((arch) => {
-        ensureSpace(18);
+        ensureSpace(14);
         doc.text(cleanText(`•  ${arch}`), indentX + 4, doc.y + 1, {
           width: indentWidth - 4,
-          lineGap: 0.7,
+          lineGap: 0.4,
         });
       });
     });
 
-    // 5. CAPABILITIES / TECHNICAL SKILLS
-    drawSectionHeading(UI_LABELS[lang].sections.capabilities);
-    CAPABILITIES.forEach((cap, idx) => {
-      ensureSpace(30);
-      if (idx > 0) doc.y += 3;
-      doc.font('Courier-Bold').fontSize(8.1).fillColor('#000000');
-      doc.text(cleanText(`${cap.flag}  ${cap.title[lang]}:`), indentX, doc.y, { width: indentWidth });
-      doc.font('Helvetica').fontSize(8.2).fillColor('#111111');
-      doc.text(cleanText(cap.items.join(' · ')), indentX + 10, doc.y, { width: indentWidth - 10 });
-      doc.font('Helvetica-Oblique').fontSize(7.5).fillColor('#444444');
-      doc.text(cleanText(`${UI_LABELS[lang].evidencePrefix} ${cap.evidence[lang]}`), indentX + 10, doc.y, {
-        width: indentWidth - 10,
+    // 5. OTROS PROYECTOS / OTHER PROJECTS (una línea por proyecto)
+    drawSectionHeading(UI_LABELS[lang].sections.otherProjects);
+    OTHER_PROJECTS.forEach((proj) => {
+      ensureSpace(16);
+      doc.font('Helvetica-Bold').fontSize(8.2).fillColor('#111111');
+      doc.text(cleanText(`•  ${proj.title[lang]} — `), indentX + 4, doc.y, {
+        width: indentWidth - 4,
+        continued: true,
       });
+      doc.font('Helvetica').fontSize(8.2).fillColor('#222222');
+      doc.text(cleanText(proj.detail[lang]), { lineGap: 0.6 });
     });
 
     // 6. EDUCATION
@@ -219,7 +218,7 @@ function buildPdfForLang(lang: Lang, outPath: string): Promise<number> {
       const nextY = doc.y;
 
       doc.font('Courier').fontSize(7.8).fillColor('#444444');
-      doc.text(cleanText(edu.period), indentX, rowY, { width: indentWidth, align: 'right' });
+      doc.text(cleanText(edu.period[lang]), indentX, rowY, { width: indentWidth, align: 'right' });
       doc.y = Math.max(nextY, doc.y);
 
       doc.font('Helvetica').fontSize(8.2).fillColor('#222222');
@@ -229,6 +228,13 @@ function buildPdfForLang(lang: Lang, outPath: string): Promise<number> {
         doc.text(cleanText(edu.notes[lang]), indentX, doc.y + 1, { width: indentWidth });
       }
     });
+
+    // 7. LANGS
+    if (LANGS_LINE) {
+      drawSectionHeading('LANGS');
+      doc.font('Courier').fontSize(7.8).fillColor('#1a1a1a');
+      doc.text(cleanText(LANGS_LINE[lang]), indentX, doc.y, { width: indentWidth });
+    }
 
     // Estampar encabezados y pies de página Unix man(1) sin disparar saltos de página extra
     const range = doc.bufferedPageRange();

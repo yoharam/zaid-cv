@@ -4,7 +4,6 @@ import HeroGrain from '../components/HeroGrain.astro';
 import ExperimentalOscilloscope from '../components/ExperimentalOscilloscope.astro';
 import DropConsole from '../components/DropConsole.astro';
 import {
-  CAPABILITIES,
   COLOPHON,
   CONTACT,
   EDUCATION,
@@ -13,11 +12,10 @@ import {
   HERO_HIGHLIGHTS,
   IMPLEMENTATIONS,
   LANGUAGES_MATRIX,
+  LANGS_LINE,
+  OTHER_PROJECTS,
   UI_LABELS,
 } from '../data/cv';
-
-const isExperimentalLabel = (item: string) =>
-  /\[learning\]|\[basics\]|\[fundamentos\]/i.test(item);
 ---
 
 <Layout>
@@ -32,7 +30,7 @@ const isExperimentalLabel = (item: string) =>
           <a href="#languages">{UI_LABELS.es.toolbarJump.langs}</a>
           <a href="#experience">{UI_LABELS.es.toolbarJump.exp}</a>
           <a href="#implementations">{UI_LABELS.es.toolbarJump.impl}</a>
-          <a href="#capabilities">{UI_LABELS.es.toolbarJump.stack}</a>
+          <a href="#other-projects">{UI_LABELS.es.toolbarJump.stack}</a>
         </nav>
       </div>
 
@@ -123,7 +121,11 @@ const isExperimentalLabel = (item: string) =>
                 <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
               </span>
             )}
-            {CONTACT.phone && <span>{CONTACT.phone}</span>}
+            {CONTACT.phone && (
+              <span>
+                <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+              </span>
+            )}
             <span>
               <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">
                 {CONTACT.githubHandle}
@@ -387,53 +389,40 @@ const isExperimentalLabel = (item: string) =>
               <strong data-lang-es>{UI_LABELS.es.proofPrefix}</strong>
               <strong data-lang-en hidden>{UI_LABELS.en.proofPrefix}</strong>{' '}
               <span>{imp.verificationProof}</span>
+              {imp.privateRepo && (
+                <>
+                  {' · '}
+                  <span class="private-repo-note" data-lang-es>repo privado, demo disponible bajo solicitud</span>
+                  <span class="private-repo-note" data-lang-en hidden>private repo, demo available upon request</span>
+                  {/* TODO: captura / GIF del proyecto para documentar la demo */}
+                </>
+              )}
             </div>
           </article>
         ))}
       </div>
     </section>
 
-    <!-- CAPABILITIES (TODAS EN EL MISMO ESTILO DE PILLS EXPERIMENTALES + EVIDENCIA) -->
-    <section class="man-section" id="capabilities" aria-labelledby="sh-capabilities">
-      <h2 id="sh-capabilities" class="man-sh">
-        <span data-lang-es>{UI_LABELS.es.sections.capabilities}</span>
-        <span data-lang-en hidden>{UI_LABELS.en.sections.capabilities}</span>
+    <!-- OTROS PROYECTOS / OTHER PROJECTS -->
+    <section class="man-section" id="other-projects" aria-labelledby="sh-other-projects">
+      <h2 id="sh-other-projects" class="man-sh">
+        <span data-lang-es>{UI_LABELS.es.sections.otherProjects}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.otherProjects}</span>
       </h2>
 
       <div class="man-indent">
-        <dl class="cap-dl">
-          {CAPABILITIES.map((cap) => (
-            <div class="cap-group">
-              <dt class="cap-dt">
-                <span class="cap-flag">{cap.flag}</span>
-                <span data-lang-es>{cap.title.es}</span>
-                <span data-lang-en hidden>{cap.title.en}</span>
-              </dt>
-              <dd class="cap-dd">
-                <div class="pill-cluster">
-                  {cap.items.map((item, idx) => {
-                    const exp = isExperimentalLabel(item);
-                    return (
-                      <span
-                        class="exp-pill exp-pill-compact"
-                        data-tier={exp ? 'experimental' : 'production'}
-                      >
-                        <span class="exp-pill-code">{exp ? 'EXP' : `S${idx + 1}`}</span>
-                        <span class="exp-pill-label">{item}</span>
-                      </span>
-                    );
-                  })}
-                </div>
-                <div class="cap-evidence" data-lang-es>
-                  <strong>{UI_LABELS.es.evidencePrefix}</strong> {cap.evidence.es}
-                </div>
-                <div class="cap-evidence" data-lang-en hidden>
-                  <strong>{UI_LABELS.en.evidencePrefix}</strong> {cap.evidence.en}
-                </div>
-              </dd>
+        <div class="other-projects-list">
+          {OTHER_PROJECTS.map((proj) => (
+            <div class="other-project-item">
+              <span class="other-project-title">
+                <span data-lang-es>{proj.title.es}</span>
+                <span data-lang-en hidden>{proj.title.en}</span>
+              </span>
+              <span class="other-project-detail" data-lang-es>{proj.detail.es}</span>
+              <span class="other-project-detail" data-lang-en hidden>{proj.detail.en}</span>
             </div>
           ))}
-        </dl>
+        </div>
       </div>
     </section>
 
@@ -452,7 +441,10 @@ const isExperimentalLabel = (item: string) =>
                 <span data-lang-es>{edu.degree.es}</span>
                 <span data-lang-en hidden>{edu.degree.en}</span>
               </h3>
-              <span class="entry-period">{edu.period}</span>
+              <span class="entry-period">
+                <span data-lang-es>{edu.period.es}</span>
+                <span data-lang-en hidden>{edu.period.en}</span>
+              </span>
             </div>
             <div class="entry-sub">
               <span data-lang-es>{edu.institution.es}</span>
@@ -466,6 +458,15 @@ const isExperimentalLabel = (item: string) =>
             )}
           </article>
         ))}
+
+        {/* TODO: nivel de inglés pendiente — añadir línea adicional LANGS en caso propio cuando Zaid lo confirme */}
+        {LANGS_LINE && (
+          <p class="langs-line">
+            <span class="langs-label" data-lang-es>LANGS</span>
+            <span data-lang-es>· {LANGS_LINE.es}</span>
+            <span data-lang-en hidden>· {LANGS_LINE.en}</span>
+          </p>
+        )}
       </div>
     </section>
 
@@ -491,7 +492,18 @@ const isExperimentalLabel = (item: string) =>
       </h2>
 
       <div class="man-indent">
-        <p class="man-p">
+        <p class="man-p contact-line">
+          <strong>Teléfono:</strong>{' '}
+          <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+          {CONTACT.email && (
+            <>
+              {' · '}
+              <strong>Correo:</strong>{' '}
+              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+            </>
+          )}
+          {/* TODO: correo real pendiente — mostrar automáticamente al recibirlo de Zaid */}
+          {' · '}
           <strong>GitHub:</strong>{' '}
           <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">
             {CONTACT.githubUrl}
