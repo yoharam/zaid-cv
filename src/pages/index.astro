@@ -4,7 +4,6 @@ import HeroGrain from '../components/HeroGrain.astro';
 import ExperimentalOscilloscope from '../components/ExperimentalOscilloscope.astro';
 import DropConsole from '../components/DropConsole.astro';
 import {
-  CAPABILITIES,
   COLOPHON,
   CONTACT,
   EDUCATION,
@@ -13,11 +12,10 @@ import {
   HERO_HIGHLIGHTS,
   IMPLEMENTATIONS,
   LANGUAGES_MATRIX,
+  LANGS_LINE,
+  OTHER_PROJECTS,
   UI_LABELS,
 } from '../data/cv';
-
-const isExperimentalLabel = (item: string) =>
-  /\[learning\]|\[basics\]|\[fundamentos\]/i.test(item);
 ---
 
 <Layout>
@@ -32,7 +30,7 @@ const isExperimentalLabel = (item: string) =>
           <a href="#languages">{UI_LABELS.es.toolbarJump.langs}</a>
           <a href="#experience">{UI_LABELS.es.toolbarJump.exp}</a>
           <a href="#implementations">{UI_LABELS.es.toolbarJump.impl}</a>
-          <a href="#capabilities">{UI_LABELS.es.toolbarJump.stack}</a>
+          <a href="#other-projects">{UI_LABELS.es.toolbarJump.stack}</a>
         </nav>
       </div>
 
@@ -94,6 +92,69 @@ const isExperimentalLabel = (item: string) =>
   <!-- Easter Egg: Consola desplegable tipo Quake/Guake con tecla ` -->
   <DropConsole />
 
+  <!-- B1. Secuencia de arranque tipo terminal (salta con cualquier tecla/clic, sessionStorage, reduced-motion) -->
+  <div id="boot-overlay" hidden>
+    <div class="boot-box" data-boot-box>
+      <div class="boot-line" data-boot-line><span class="muted">zaid@debian:~$</span> boot --init ZAID(1)</div>
+      <div class="boot-line" data-boot-line><span class="ok">[ OK ]</span> cargando man-page estática…</div>
+      <div class="boot-line" data-boot-line><span class="ok">[ OK ]</span> montando proyectos verificados…</div>
+      <div class="boot-line" data-boot-line><span class="ok">[ OK ]</span> cargando matriz políglota (13 lenguas)…</div>
+      <div class="boot-line" data-boot-line><span class="ok">[ OK ]</span> arrancando osciloscopio 1-bit @ 12 FPS</div>
+      <div class="boot-line" data-boot-line><span class="accent">ZAID(1)</span> listo · presionar cualquier tecla para continuar…</div>
+      <div class="boot-prompt" data-boot-prompt>┐ saltar (clic / tecla)</div>
+    </div>
+  </div>
+
+  <script is:inline>
+    // B1. Secuencia de arranque tipo terminal (inline: corre antes del paint)
+    (function () {
+      var overlay = document.getElementById('boot-overlay');
+      if (!overlay) return;
+      var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var seen = false;
+      try { seen = sessionStorage.getItem('zaid_boot_done') === '1'; } catch (_) {}
+      if (rm || seen) { overlay.hidden = true; return; }
+
+      var lines = overlay.querySelectorAll('[data-boot-line]');
+      var prompt = overlay.querySelector('[data-boot-prompt]');
+      var finished = false;
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        overlay.classList.add('boot-done');
+        try { sessionStorage.setItem('zaid_boot_done', '1'); } catch (_) {}
+        var onEnd = function () { overlay.hidden = true; overlay.classList.remove('boot-done'); };
+        overlay.addEventListener('animationend', onEnd, { once: true });
+        // Fallback por si no dispara animationend
+        setTimeout(function () { overlay.hidden = true; }, 600);
+      }
+
+      // Reveal líneas una a una (12 FPS)
+      var i = 0;
+      var tick = function () {
+        if (i < lines.length) {
+          lines[i].style.animationPlayState = 'running';
+          lines[i].style.opacity = '1';
+          i++;
+          setTimeout(tick, 1000 / 12 * 6); // ~180ms por línea
+        } else if (prompt) {
+          prompt.style.opacity = '1';
+          prompt.style.animationPlayState = 'running';
+        }
+      };
+      // Iniciar tras un frame
+      requestAnimationFrame(function () { setTimeout(tick, 200); });
+
+      // Saltar con cualquier tecla o clic
+      var skip = function () { finish(); };
+      overlay.addEventListener('click', skip);
+      window.addEventListener('keydown', skip, { once: true });
+      // Safety: máximo 1.8s
+      setTimeout(finish, 1800);
+    })();
+  </script>
+
   <!-- Documento principal semántico de una sola columna -->
   <main id="top" class="man-page">
     <!-- Encabezado clásico de man(1) -->
@@ -123,7 +184,11 @@ const isExperimentalLabel = (item: string) =>
                 <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
               </span>
             )}
-            {CONTACT.phone && <span>{CONTACT.phone}</span>}
+            {CONTACT.phone && (
+              <span>
+                <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+              </span>
+            )}
             <span>
               <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">
                 {CONTACT.githubHandle}
@@ -253,7 +318,7 @@ const isExperimentalLabel = (item: string) =>
         <div class="hero-telemetry-grid">
           {HERO_HIGHLIGHTS.map((item) => (
             <div class="telemetry-card">
-              <div class="telemetry-metric">
+              <div class="telemetry-metric metric-highlight" data-metric-highlight>
                 <span data-lang-es>{item.metric.es}</span>
                 <span data-lang-en hidden>{item.metric.en}</span>
               </div>
@@ -270,8 +335,8 @@ const isExperimentalLabel = (item: string) =>
     </header>
 
     <!-- EXPERIENCE -->
-    <section class="man-section" id="experience" aria-labelledby="sh-experience">
-      <h2 id="sh-experience" class="man-sh">
+    <section class="man-section" id="experience" aria-labelledby="sh-experience" data-reveal>
+      <h2 id="sh-experience" class="man-sh" data-decode>
         <span data-lang-es>{UI_LABELS.es.sections.experience}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.experience}</span>
       </h2>
@@ -324,8 +389,8 @@ const isExperimentalLabel = (item: string) =>
     </section>
 
     <!-- IMPLEMENTATIONS (PROYECTOS REALES VERIFICADOS) -->
-    <section class="man-section" id="implementations" aria-labelledby="sh-implementations">
-      <h2 id="sh-implementations" class="man-sh">
+    <section class="man-section" id="implementations" aria-labelledby="sh-implementations" data-reveal>
+      <h2 id="sh-implementations" class="man-sh" data-decode>
         <span data-lang-es>{UI_LABELS.es.sections.implementations}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.implementations}</span>
       </h2>
@@ -387,59 +452,46 @@ const isExperimentalLabel = (item: string) =>
               <strong data-lang-es>{UI_LABELS.es.proofPrefix}</strong>
               <strong data-lang-en hidden>{UI_LABELS.en.proofPrefix}</strong>{' '}
               <span>{imp.verificationProof}</span>
+              {imp.privateRepo && (
+                <>
+                  {' · '}
+                  <span class="private-repo-note" data-lang-es>repo privado, demo disponible bajo solicitud</span>
+                  <span class="private-repo-note" data-lang-en hidden>private repo, demo available upon request</span>
+                  {/* TODO: captura / GIF del proyecto para documentar la demo */}
+                </>
+              )}
             </div>
           </article>
         ))}
       </div>
     </section>
 
-    <!-- CAPABILITIES (TODAS EN EL MISMO ESTILO DE PILLS EXPERIMENTALES + EVIDENCIA) -->
-    <section class="man-section" id="capabilities" aria-labelledby="sh-capabilities">
-      <h2 id="sh-capabilities" class="man-sh">
-        <span data-lang-es>{UI_LABELS.es.sections.capabilities}</span>
-        <span data-lang-en hidden>{UI_LABELS.en.sections.capabilities}</span>
+    <!-- OTROS PROYECTOS / OTHER PROJECTS -->
+    <section class="man-section" id="other-projects" aria-labelledby="sh-other-projects" data-reveal>
+      <h2 id="sh-other-projects" class="man-sh" data-decode>
+        <span data-lang-es>{UI_LABELS.es.sections.otherProjects}</span>
+        <span data-lang-en hidden>{UI_LABELS.en.sections.otherProjects}</span>
       </h2>
 
       <div class="man-indent">
-        <dl class="cap-dl">
-          {CAPABILITIES.map((cap) => (
-            <div class="cap-group">
-              <dt class="cap-dt">
-                <span class="cap-flag">{cap.flag}</span>
-                <span data-lang-es>{cap.title.es}</span>
-                <span data-lang-en hidden>{cap.title.en}</span>
-              </dt>
-              <dd class="cap-dd">
-                <div class="pill-cluster">
-                  {cap.items.map((item, idx) => {
-                    const exp = isExperimentalLabel(item);
-                    return (
-                      <span
-                        class="exp-pill exp-pill-compact"
-                        data-tier={exp ? 'experimental' : 'production'}
-                      >
-                        <span class="exp-pill-code">{exp ? 'EXP' : `S${idx + 1}`}</span>
-                        <span class="exp-pill-label">{item}</span>
-                      </span>
-                    );
-                  })}
-                </div>
-                <div class="cap-evidence" data-lang-es>
-                  <strong>{UI_LABELS.es.evidencePrefix}</strong> {cap.evidence.es}
-                </div>
-                <div class="cap-evidence" data-lang-en hidden>
-                  <strong>{UI_LABELS.en.evidencePrefix}</strong> {cap.evidence.en}
-                </div>
-              </dd>
+        <div class="other-projects-list">
+          {OTHER_PROJECTS.map((proj) => (
+            <div class="other-project-item">
+              <span class="other-project-title">
+                <span data-lang-es>{proj.title.es}</span>
+                <span data-lang-en hidden>{proj.title.en}</span>
+              </span>
+              <span class="other-project-detail" data-lang-es>{proj.detail.es}</span>
+              <span class="other-project-detail" data-lang-en hidden>{proj.detail.en}</span>
             </div>
           ))}
-        </dl>
+        </div>
       </div>
     </section>
 
     <!-- EDUCATION -->
-    <section class="man-section" id="education" aria-labelledby="sh-education">
-      <h2 id="sh-education" class="man-sh">
+    <section class="man-section" id="education" aria-labelledby="sh-education" data-reveal>
+      <h2 id="sh-education" class="man-sh" data-decode>
         <span data-lang-es>{UI_LABELS.es.sections.education}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.education}</span>
       </h2>
@@ -452,7 +504,10 @@ const isExperimentalLabel = (item: string) =>
                 <span data-lang-es>{edu.degree.es}</span>
                 <span data-lang-en hidden>{edu.degree.en}</span>
               </h3>
-              <span class="entry-period">{edu.period}</span>
+              <span class="entry-period">
+                <span data-lang-es>{edu.period.es}</span>
+                <span data-lang-en hidden>{edu.period.en}</span>
+              </span>
             </div>
             <div class="entry-sub">
               <span data-lang-es>{edu.institution.es}</span>
@@ -466,6 +521,15 @@ const isExperimentalLabel = (item: string) =>
             )}
           </article>
         ))}
+
+        {/* TODO: nivel de inglés pendiente — añadir línea adicional LANGS en caso propio cuando Zaid lo confirme */}
+        {LANGS_LINE && (
+          <p class="langs-line">
+            <span class="langs-label" data-lang-es>LANGS</span>
+            <span data-lang-es>· {LANGS_LINE.es}</span>
+            <span data-lang-en hidden>· {LANGS_LINE.en}</span>
+          </p>
+        )}
       </div>
     </section>
 
@@ -484,14 +548,25 @@ const isExperimentalLabel = (item: string) =>
     </section>
 
     <!-- SEE ALSO & AUTHOR -->
-    <section class="man-section" id="see-also" aria-labelledby="sh-seealso">
-      <h2 id="sh-seealso" class="man-sh">
+    <section class="man-section" id="see-also" aria-labelledby="sh-seealso" data-reveal>
+      <h2 id="sh-seealso" class="man-sh" data-decode>
         <span data-lang-es>{UI_LABELS.es.sections.seeAlso}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.seeAlso}</span>
       </h2>
 
       <div class="man-indent">
-        <p class="man-p">
+        <p class="man-p contact-line">
+          <strong>Teléfono:</strong>{' '}
+          <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+          {CONTACT.email && (
+            <>
+              {' · '}
+              <strong>Correo:</strong>{' '}
+              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+            </>
+          )}
+          {/* TODO: correo real pendiente — mostrar automáticamente al recibirlo de Zaid */}
+          {' · '}
           <strong>GitHub:</strong>{' '}
           <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">
             {CONTACT.githubUrl}
@@ -801,6 +876,124 @@ const isExperimentalLabel = (item: string) =>
     window.addEventListener('zaid:set-theme', (e: Event) => {
       const detail = (e as CustomEvent<Theme>).detail;
       if (detail === 'paper' || detail === 'phosphor') applyTheme(detail);
+    });
+
+    /* ============================================================
+       PARTE B — MEJORAS VISUALES EXPERIMENTALES (progresivas)
+       Sin JS / reduced-motion: la página se lee perfecta (efectos ausentes).
+       ============================================================ */
+
+    /* B2. Decodificación de títulos de sección (Matrix/terminal, 12 FPS) */
+    function decodeText(el: HTMLElement) {
+      if (reducedMotion) return;
+      const finalText = el.textContent ?? '';
+      if (!finalText) return;
+      const glyphs = '!<>-_\\/[]{}=+*^?#01█▓░▓';
+      const len = finalText.length;
+      el.dataset.decoded = '1';
+      const frames = Math.max(6, Math.min(14, Math.round(len / 2)));
+      for (let f = 0; f < frames; f++) {
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          const c = finalText[i];
+          if (c === ' ' || c === '·' || c === '/') {
+            out += c;
+          } else if (f >= frames - 1) {
+            out += c;
+          } else {
+            out += glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+        }
+        el.textContent = out;
+      }
+      el.textContent = finalText;
+    }
+
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+      const decodeObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const el = entry.target as HTMLElement;
+              if (el.dataset.decoded !== '1') decodeText(el);
+              decodeObserver.unobserve(el);
+            }
+          });
+        },
+        { threshold: 0.4 }
+      );
+      document.querySelectorAll<HTMLElement>('[data-decode]').forEach((el) => decodeObserver.observe(el));
+    } else {
+      document.querySelectorAll<HTMLElement>('[data-decode]').forEach((el) => (el.dataset.decoded = '1'));
+    }
+
+    /* B3. Reveal por scroll: CSS scroll-driven ya lo gestiona; solo
+       revela todo si el navegador no soporta animation-timeline (fallback JS) */
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    }
+
+    /* B7a. Rough Notation: subrayado a mano de métricas clave (lazy import) */
+    const roughTargets = document.querySelectorAll<HTMLElement>('[data-metric-highlight]');
+    if (roughTargets.length && 'IntersectionObserver' in window) {
+      const roughObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            roughObserver.unobserve(el);
+            import('rough-notation')
+              .then(({ create, rough }) => {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'rough-annotation');
+                svg.setAttribute('width', String(el.offsetWidth));
+                svg.setAttribute('height', String(el.offsetHeight));
+                svg.style.width = `${el.offsetWidth}px`;
+                svg.style.height = `${el.offsetHeight}px`;
+                el.style.position = 'relative';
+                el.appendChild(svg);
+                const annotation = create(svg, {
+                  stroke: getComputedStyle(document.documentElement)
+                    .getPropertyValue('--accent')
+                    .trim() || '#bf3617',
+                  strokeWidth: 2,
+                  roughness: 1.6,
+                  bowing: 1.2,
+                  type: 'underline',
+                });
+                annotation.draw(el.textContent ?? '');
+              })
+              .catch(() => {});
+          });
+        },
+        { threshold: 0.5 }
+      );
+      roughTargets.forEach((el) => roughObserver.observe(el));
+    }
+
+    /* B7b. Cursor bloque terminal: solo escritorio (pointer: fine) */
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion) {
+      document.body.classList.add('cursor-block');
+    }
+
+    /* B7c. View Transitions API para el botón PDF (fallback sin animación) */
+    pdfLink?.addEventListener('click', (e) => {
+      if (!document.startViewTransition || reducedMotion) return;
+      e.preventDefault();
+      const href = pdfLink.href;
+      const download = pdfLink.download;
+      document.startViewTransition(() => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = download;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
     });
   </script>
 </Layout>

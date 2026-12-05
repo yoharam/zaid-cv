@@ -7,6 +7,7 @@ export interface ContactConfig {
   location: string;
   email: string;
   phone: string;
+  phoneHref: string;
   githubUrl: string;
   githubHandle: string;
   pypiUrl: string;
@@ -54,23 +55,27 @@ export interface ImplementationItem {
   year: string;
   langs: string[];
   stack: string[];
+  privateRepo?: boolean;
   synopsis: Record<Lang, string>;
   architecture: Record<Lang, string[]>;
   verificationProof: string;
 }
 
-export interface CapabilityGroup {
-  flag: string;
-  title: Record<Lang, string>;
-  items: string[];
-  evidence: Record<Lang, string>;
-}
+// [TODO] Sección de HABILIDADES TÉCNICAS / CAPABILITIES eliminada a petición de revisión:
+// se consolidó lo único que aportaba (Fernet/JWT, Astro, MySQL, GitHub Actions) dentro de la
+// matriz políglota de lenguajes/tecnologías (LANGUAGES_MATRIX) y en las etiquetas por proyecto.
 
 export interface EducationItem {
-  period: string;
+  period: Record<Lang, string>;
   degree: Record<Lang, string>;
   institution: Record<Lang, string>;
   notes?: Record<Lang, string>;
+}
+
+export interface OtherProject {
+  id: string;
+  title: Record<Lang, string>;
+  detail: Record<Lang, string>;
 }
 
 /**
@@ -79,30 +84,38 @@ export interface EducationItem {
  * ============================================================================
  * Todos los logros técnicos, sistemas hospitalarios en producción, modelos IA
  * (MLP y YOLOv8), paquetes de PyPI y pruebas de código están verificados.
- * Solo actualiza los campos marcados con [TODO] (correo, teléfono, LinkedIn,
- * universidad y fechas exactas).
+ *
+ * PENDIENTES que NO se inventan (deben pedirse a Zaid):
+ *   - CONTACT.email ............ correo real (hoy vacío a propósito)
+ *   - LANGS_LINE (nivel EN) .... nivel de inglés
+ *   - Certificaciones/cursos ... aún no proporcionados
+ *   - 92.7 % del clasificador .. aclarar si es sobre un conjunto de prueba separado
+ *   - ALSA POS ................. año, stack real, módulos, nombre del cliente y usuarios
  */
 export const CONTACT: ContactConfig = {
   fullName: 'Zaid Yoharam González Báez',
   unixCommand: 'zaid',
   manualSection: 'ZAID(1)',
-  location: 'Jalisco, México', // [TODO] Ajusta ciudad si prefieres (ej. Guadalajara / Tlajomulco, Jal.)
-  email: 'tu.correo@dominio.com', // [TODO] Tu correo real
-  phone: '+52 33 0000 0000', // [TODO] Tu teléfono real (o déjalo vacío '' para ocultarlo)
+  location: 'Jalisco, México',
+  // [TODO] Correo pendiente: Zaid aún no lo proporciona. NO se inventa; se oculta hasta que lo dé.
+  email: '',
+  phone: '33 3033 3699',
+  phoneHref: 'tel:+523330333699',
   githubUrl: 'https://github.com/yoharam',
   githubHandle: 'github.com/yoharam',
   pypiUrl: 'https://pypi.org/project/aether-linux/',
-  linkedinUrl: 'https://linkedin.com/in/tu-usuario', // [TODO] Tu URL de LinkedIn
-  linkedinLabel: 'linkedin.com/in/tu-usuario', // [TODO] Texto visible en el PDF/Web
+  linkedinUrl: 'https://www.linkedin.com/in/zaid-gonzalez-3a85012b4/',
+  linkedinLabel: 'linkedin.com/in/zaid-gonzalez-3a85012b4',
   websiteUrl: 'https://github.com/yoharam', // [TODO] Cambia por tu dominio cuando despliegues (ej. https://zaid.dev)
   websiteLabel: 'github.com/yoharam',
   osRelease: 'Debian GNU/Linux · Manual 2026.12',
 };
 
 /**
- * Matriz completa de todos los lenguajes usados en tus repositorios,
+ * Matriz completa de lenguajes y tecnologías usadas en tus repositorios,
  * separando honestamente los de producción/proyectos reales de los que están
- * en exploración/aprendizaje (Rust y Java).
+ * en exploración/aprendizaje (Rust y Java). Aquí se consolidó lo que antes
+ * vivía en CAPABILITIES (Fernet/JWT, Astro, MySQL, GitHub Actions).
  */
 export const LANGUAGES_MATRIX: LanguagePill[] = [
   {
@@ -123,7 +136,7 @@ export const LANGUAGES_MATRIX: LanguagePill[] = [
     tier: 'production',
     freq: 293.66,
     context: {
-      es: 'Red neuronal MLP, Aether CLI (PyPI), API_EPP (YOLOv8), Gastelum y Gestor',
+      es: 'Red neuronal MLP, Aether CLI (PyPI), API_EPP (YOLOv8), Gestelum y Gestor',
       en: 'MLP neural net, Aether CLI (PyPI), API_EPP (YOLOv8), Gastelum & Gestor',
     },
   },
@@ -134,8 +147,8 @@ export const LANGUAGES_MATRIX: LanguagePill[] = [
     tier: 'production',
     freq: 329.63,
     context: {
-      es: 'Correspondencia Administrativa, skill_link, TriaCare, ReceiptIA y SICAT',
-      en: 'Administrative Correspondence, skill_link, TriaCare, ReceiptIA & SICAT',
+      es: 'Correspondencia Administrativa, skill_link, TriaCare, ReceiptIA, SICAT y ALSA POS',
+      en: 'Administrative Correspondence, skill_link, TriaCare, ReceiptIA, SICAT & ALSA POS',
     },
   },
   {
@@ -226,6 +239,50 @@ export const LANGUAGES_MATRIX: LanguagePill[] = [
       en: 'OOP foundations and academic practice (Aprendiendo_Java repo)',
     },
   },
+  {
+    id: 'fernet-jwt',
+    code: '10',
+    label: 'Fernet / JWT',
+    tier: 'production',
+    freq: 698.46,
+    context: {
+      es: 'Cifrado simétrico Fernet y JWT en Gestor / AegisPazz (Python, cryptography, PyJWT)',
+      en: 'Fernet symmetric encryption & JWT in Gestor / AegisPazz (Python, cryptography, PyJWT)',
+    },
+  },
+  {
+    id: 'astro',
+    code: '11',
+    label: 'Astro 5',
+    tier: 'production',
+    freq: 880.0,
+    context: {
+      es: 'Sitio estático de este CV (Astro 5, 0 cold-starts) y compilación de la animación 1-bit',
+      en: 'Static site of this CV (Astro 5, zero cold-starts) and 1-bit animation build',
+    },
+  },
+  {
+    id: 'mysql',
+    code: '12',
+    label: 'MySQL',
+    tier: 'production',
+    freq: 987.77,
+    context: {
+      es: 'MySQL en despliegues e inventarios de hemodiálisis (CENSO / SIGH)',
+      en: 'MySQL in hemodialysis inventory deployments (CENSO / SIGH)',
+    },
+  },
+  {
+    id: 'github-actions',
+    code: '13',
+    label: 'GitHub Actions',
+    tier: 'production',
+    freq: 1046.5,
+    context: {
+      es: 'Pipelines CI/CD de instaladores y releases (PyPI / WinGet)',
+      en: 'CI/CD pipelines for installers and releases (PyPI / WinGet)',
+    },
+  },
 ];
 
 export const UI_LABELS = {
@@ -260,7 +317,7 @@ export const UI_LABELS = {
       highlights: 'PRODUCTION TELEMETRY / IMPACTO EN PRODUCCIÓN',
       experience: 'EXPERIENCE / EXPERIENCIA PROFESIONAL',
       implementations: 'IMPLEMENTATIONS / PROYECTOS VERIFICADOS',
-      capabilities: 'CAPABILITIES / HABILIDADES TÉCNICAS (CON EVIDENCIA)',
+      otherProjects: 'OTROS PROYECTOS / OTHER PROJECTS',
       education: 'EDUCATION / EDUCACIÓN',
       colophon: 'COLOPHON / ARQUITECTURA DE ESTE MANUAL',
       seeAlso: 'SEE ALSO & CONTACTO',
@@ -300,7 +357,7 @@ export const UI_LABELS = {
       highlights: 'PRODUCTION TELEMETRY / KEY IMPACT',
       experience: 'EXPERIENCE',
       implementations: 'IMPLEMENTATIONS / VERIFIED PROJECTS',
-      capabilities: 'CAPABILITIES / TECHNICAL SKILLS (EVIDENCE-BACKED)',
+      otherProjects: 'OTHER PROJECTS',
       education: 'EDUCATION',
       colophon: 'COLOPHON / MANUAL ARCHITECTURE',
       seeAlso: 'SEE ALSO & CONTACT',
@@ -314,34 +371,34 @@ export const UI_LABELS = {
 export const HERO_CONTENT = {
   es: {
     nameLine:
-      'zaid-yoharam — Ingeniero Full-Stack & de Sistemas · Software Hospitalario Crítico (ISSSTE), IA Aplicada (MLP / YOLOv8), Go, Python, TypeScript y Linux',
+      'zaid-yoharam — Desarrollador Full-Stack & de Sistemas · Estudiante de Ingeniería en Sistemas Computacionales (ITN) · Software Hospitalario Crítico (ISSSTE), IA Aplicada (MLP / YOLOv8), Go, Python, TypeScript y Linux',
     synopsisCommand: 'zaid',
     synopsisArgs: [
       '[--role fullstack|backend|systems]',
       '[--stack go,python,ts,js,php,sql,glsl]',
       '[--ai mlp-classifier|yolov8-cv]',
       '[--target hospital-lan|live-production]',
+      '[--status estudiante-en-curso]',
     ],
     descriptionParagraphs: [
-      'Ingeniero en Sistemas Computacionales con experiencia real llevando software crítico a operación hospitalaria (ISSSTE / HR-HAE Tlajomulco): desde un sistema de tickets con Inteligencia Artificial usado en el hospital —construido en Go, Python y React con una red neuronal Perceptrón Multicapa (MLP) para clasificación automática— y la plataforma del Congreso Médico CIASISSSTE 2026 (~200 asistentes con certificados en tiempo real), hasta bitácoras clínicas autónomas en LAN para Radioterapia y vigilancia de eventos adversos/centinela.',
-      'Combina arquitectura políglota y seguridad aplicada: servicios concurrentes en Go, inferencia neuronal en Python, interfaces reactivas modernas, autenticación endurecida (scrypt + timingSafeEqual, PBKDF2/Fernet), auditoría inmutable con IP firmada por HMAC detrás de proxy, control granular RBAC y desarrollo actual de arquitecturas de microservicios en TypeScript (SICAT).',
-      'Autor open-source en el ecosistema GNU/Linux con el paquete aether-linux publicado en PyPI, creador de motores de visión artificial multi-cámara con YOLOv8 + WebSockets, y apasionado de cruzar precisión de sistemas Unix con shaders GLSL (ogl), síntesis óptica de sonido y animación experimental.',
+      'Estudiante de Ingeniería en Sistemas Computacionales (ITN, 2021–presente) que construye software hospitalario en producción (ISSSTE / HR-HAE Tlajomulco), sistema de tickets con IA (MLP), bitácoras clínicas offline en LAN y herramientas open source en PyPI (aether-linux).',
+      'Combina arquitectura políglota (Go, Python, TypeScript, Laravel) con seguridad aplicada: autenticación scrypt, auditoría inmutable con IP firmada por HMAC y RBAC por módulo.',
     ],
   },
   en: {
     nameLine:
-      'zaid-yoharam — Full-Stack & Systems Engineer · Critical Hospital Software (ISSSTE), Applied AI (MLP / YOLOv8), Go, Python, TypeScript & Linux',
+      'zaid-yoharam — Full-Stack & Systems Developer · Computer Systems Engineering Student (ITN) · Critical Hospital Software (ISSSTE), Applied AI (MLP / YOLOv8), Go, Python, TypeScript & Linux',
     synopsisCommand: 'zaid',
     synopsisArgs: [
       '[--role fullstack|backend|systems]',
       '[--stack go,python,ts,js,php,sql,glsl]',
       '[--ai mlp-classifier|yolov8-cv]',
       '[--target hospital-lan|live-production]',
+      '[--status student-in-progress]',
     ],
     descriptionParagraphs: [
-      'Computer Systems Engineer with proven production experience shipping critical hospital software (ISSSTE / HR-HAE Tlajomulco): from an AI-powered hospital ticketing platform built in Go, Python, and React using a feedforward Multilayer Perceptron (MLP) neural network for automatic ticket classification, and the live CIASISSSTE 2026 Medical Congress system (~200 attendees with real-time certificate issuance), to offline-capable LAN Radiotherapy logbooks and sentinel patient-safety platforms.',
-      'Pairs polyglot backend engineering with defense-in-depth security: Go services, Python neural inference, hardened authentication (scrypt + timingSafeEqual, PBKDF2/Fernet), immutable audit trails with HMAC-signed proxy client-IP verification, module-scoped RBAC, and ongoing TypeScript microservice architecture development (SICAT).',
-      'Published open-source GNU/Linux author (aether-linux on PyPI), developer of live multi-camera YOLOv8 + WebSocket computer-vision services, and practitioner of Unix minimalism, GLSL shaders (ogl), optical Web Audio synthesis, and frame-by-frame experimental animation.',
+      'Computer Systems Engineering student (ITN, 2021–present) building production hospital software (ISSSTE / HR-HAE Tlajomulco), AI-powered ticketing (MLP), offline LAN clinical logbooks, and open-source tooling on PyPI (aether-linux).',
+      'Pairs polyglot architecture (Go, Python, TypeScript, Laravel) with applied security: scrypt auth, immutable HMAC-signed audit trails, and module-scoped RBAC.',
     ],
   },
 };
@@ -359,32 +416,52 @@ export const HERO_HIGHLIGHTS: HeroHighlight[] = [
   },
   {
     metric: {
-      es: 'IA Hospitalaria (Go + MLP)',
-      en: 'Hospital AI (Go + MLP)',
+      es: '4,700 tickets · 92.7 % precisión',
+      en: '4,700 tickets · 92.7 % accuracy',
     },
     label: {
-      es: 'Sistema de tickets en uso hospitalario (Go, Python, React, PostgreSQL) clasificado por red neuronal Perceptrón Multicapa.',
-      en: 'Hospital ticketing system in active use (Go, Python, React, PostgreSQL) powered by a Multilayer Perceptron classifier.',
+      es: 'Clasificador MLP (Go + Python) con 92.7 % de precisión sobre 4,700 tickets reales de soporte hospitalario.',
+      en: 'MLP classifier (Go + Python) with 92.7 % accuracy over 4,700 real hospital support tickets.',
     },
   },
   {
     metric: {
-      es: 'Operación clínica LAN 24/7',
-      en: 'Offline-ready clinical LAN',
+      es: '~30 usuarios diarios',
+      en: '~30 daily users',
     },
     label: {
-      es: 'Bitácora de Radioterapia autónoma con seguridad scrypt/HMAC y plataforma de Eventos Adversos/Centinela (ISSSTE).',
-      en: 'Self-contained Radiotherapy logbook with scrypt/HMAC audit security and Sentinel/HAI patient-safety surveillance.',
+      es: 'SICAT (sicat-web + sicat-api en TypeScript) es alimentado por ~30 personas a diario en operación hospitalaria.',
+      en: 'SICAT (sicat-web + sicat-api in TypeScript) is used by ~30 people every day in live hospital operation.',
     },
   },
   {
     metric: {
-      es: 'PyPI v1.0.3 + YOLOv8 WS',
-      en: 'PyPI v1.0.3 + YOLOv8 WS',
+      es: '6 capturan · 10 consultan',
+      en: '6 log · 10 view',
     },
     label: {
-      es: 'Autor de aether-linux para optimización en GNU/Linux y detección multi-cámara de EPP en vivo con FastAPI y WebSockets.',
-      en: 'Author of aether-linux on PyPI for Linux diagnostics and live multi-camera PPE compliance via FastAPI & WebSockets.',
+      es: 'Bitácora de Radioterapia: 6 personas capturan pacientes y 10 más la consultan en LAN hospitalaria sin internet.',
+      en: 'Radiotherapy logbook: 6 staff capture patient data and 10 more consult it over offline hospital LAN.',
+    },
+  },
+  {
+    metric: {
+      es: 'PyPI v1.0.3',
+      en: 'PyPI v1.0.3',
+    },
+    label: {
+      es: 'Autor de aether-linux en PyPI: `pip install aether-linux` para telemetría y mantenimiento en GNU/Linux.',
+      en: 'Author of aether-linux on PyPI: `pip install aether-linux` for Linux telemetry & maintenance.',
+    },
+  },
+  {
+    metric: {
+      es: 'YOLOv8 + WebSockets',
+      en: 'YOLOv8 + WebSockets',
+    },
+    label: {
+      es: 'WorkCare (API_EPP): detección multi-cámara en vivo de Equipo de Protección Personal con FastAPI y YOLOv8.',
+      en: 'WorkCare (API_EPP): live multi-camera PPE detection via FastAPI & YOLOv8 WebSockets.',
     },
   },
 ];
@@ -393,11 +470,11 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'issste-systems',
     period: {
-      es: '2025 — Presente', // [TODO] Ajusta el mes/año exacto de inicio
+      es: '2025 — Presente',
       en: '2025 — Present',
     },
     role: {
-      es: 'Desarrollador Full-Stack de Sistemas Institucionales', // [TODO] Ajusta tu cargo oficial o modalidad
+      es: 'Desarrollador Full-Stack de Sistemas Institucionales',
       en: 'Full-Stack Institutional Systems Developer',
     },
     organization: {
@@ -422,25 +499,25 @@ export const EXPERIENCES: ExperienceItem[] = [
     },
     bullets: {
       es: [
-        'Desarrollé e implementé en el hospital el Sistema Clasificador de Tickets con IA (Go, Python, React y PostgreSQL/PLpgSQL), integrando un Perceptrón Multicapa (MLP, red neuronal feedforward) para clasificar y canalizar incidencias automáticamente.',
+        'Desarrollé e implementé en el hospital el Sistema Clasificador de Tickets con IA (Go, Python, React y PostgreSQL/PLpgSQL), integrando un Perceptrón Multicapa (MLP, red neuronal feedforward) para clasificar y canalizar incidencias automáticamente, con 92.7 % de precisión sobre 4,700 tickets.',
         'Construí y operé en producción CIASISSSTE 2026 para el Congreso Médico 2026 (~200 participantes), automatizando registro, validación de asistencia y emisión de certificados digitales en tiempo real.',
-        'Arquitecté la Bitácora Clínica de Radioterapia (Next.js 16, React 19, Express 5, node:sqlite) para operación autónoma en LAN sin internet, con hashing scrypt + timingSafeEqual, auditoría inmutable con IP firmada por HMAC e integración API personal.v1 (SIPAC).',
-        'Desarrollé la plataforma de Notificación de Eventos Adversos y Centinela (Laravel 12, Livewire 4, Spatie Permission) junto con su tablero directivo de analítica clínica (Python, Streamlit, Plotly) para caídas, IAAS y medicación.',
-        'Desarrollé sistemas internos de Gestión de Correspondencia Administrativa y Asistencia, y participo en la construcción de SICAT (sicat-web y sicat-api en TypeScript para comunicación entre microservicios).',
+        'Arquitecté la Bitácora Clínica de Radioterapia (Next.js 16, React 19, Express 5, node:sqlite) para operación autónoma en LAN sin internet; la usan 6 personas que capturan y 10 que la consultan a diario.',
+        'Desarrollé la plataforma de Notificación de Eventos Adversos y Centinela (Laravel 12, Livewire 4, Spatie Permission) junto con su tablero directivo de analítica clínica (Python, Streamlit, Plotly).',
+        'Desarrollé sistemas internos de Gestión de Correspondencia Administrativa y Asistencia, y participo en la construcción de SICAT (sicat-web y sicat-api en TypeScript), alimentado por ~30 personas a diario.',
       ],
       en: [
-        'Built and deployed an AI-powered Hospital Ticket Classification platform (Go, Python, React, PostgreSQL/PLpgSQL) used in hospital operations, integrating a feedforward Multilayer Perceptron (MLP) neural network to classify incoming support tickets.',
+        'Built and deployed an AI-powered Hospital Ticket Classification platform (Go, Python, React, PostgreSQL/PLpgSQL) used in hospital operations, integrating a feedforward Multilayer Perceptron (MLP) neural network for automatic ticket triage, with 92.7 % accuracy over 4,700 tickets.',
         'Developed and operated CIASISSSTE 2026 in live production for the 2026 Medical Congress (~200 attendees), automating check-in verification and real-time digital certificate issuance.',
-        'Engineered the Radiotherapy Patient Logbook (Next.js 16, React 19, Express 5, node:sqlite) for offline-capable hospital LAN operation with scrypt + timingSafeEqual auth, HMAC-signed IP audit trails, and SIPAC personal.v1 integration.',
-        'Delivered the Adverse & Sentinel Clinical Event Reporting platform (Laravel 12, Livewire 4, Spatie Permission) paired with an executive analytics dashboard (Python, Streamlit, Plotly) tracking falls, HAIs (IAAS), and medication safety.',
-        'Built Administrative Correspondence and Staff Attendance systems, and currently developing SICAT (sicat-web & sicat-api in TypeScript for inter-microservice communication).',
+        'Engineered the Radiotherapy Patient Logbook (Next.js 16, React 19, Express 5, node:sqlite) for offline-capable hospital LAN operation; used by 6 staff who capture and 10 who consult it daily.',
+        'Delivered the Adverse & Sentinel Clinical Event Reporting platform (Laravel 12, Livewire 4, Spatie Permission) paired with an executive analytics dashboard (Python, Streamlit, Plotly).',
+        'Built Administrative Correspondence and Staff Attendance systems, and currently developing SICAT (sicat-web & sicat-api in TypeScript), used by ~30 people every day.',
       ],
     },
   },
   {
     id: 'independent-oss',
     period: {
-      es: '2024 — Presente', // [TODO] Ajusta fechas si aplica
+      es: '2024 — Presente',
       en: '2024 — Present',
     },
     role: {
@@ -452,7 +529,7 @@ export const EXPERIENCES: ExperienceItem[] = [
       en: 'Computer Vision, Cybersecurity & GNU/Linux Ecosystem',
     },
     location: 'Jalisco, MX',
-    langs: ['python', 'typescript', 'javascript', 'sql', 'shell', 'html-css', 'rust'],
+    langs: ['python', 'typescript', 'javascript', 'sql', 'shell', 'html-css', 'rust', 'fernet-jwt'],
     flags: ['Python 3.12', 'FastAPI', 'YOLOv8', 'WebSockets', 'TypeScript', 'Linux Shell', 'PyPI', 'Cryptography'],
     summary: {
       es: 'Desarrollo de herramientas CLI para Linux publicadas en PyPI, motores de visión artificial en tiempo real y utilidades criptográficas.',
@@ -471,9 +548,77 @@ export const EXPERIENCES: ExperienceItem[] = [
       ],
     },
   },
+  {
+    id: 'alsa-pos-freelance',
+    period: {
+      // [TODO] Año/periodo de ALSA POS: no se encontró el repo local para verificar fechas de commits.
+      // Preguntar a Zaid (no se muestra placeholder inventado).
+      es: '',
+      en: '',
+    },
+    role: {
+      es: 'Desarrollador Freelance',
+      en: 'Freelance Developer',
+    },
+    organization: {
+      es: 'Negocio de detallado automotriz (México) · Cliente real',
+      en: 'Auto-detailing business (Mexico) · Real client',
+    },
+    location: 'México',
+    // [TODO] Stack real de ALSA POS: no se encontró el repo local. Pedir a Zaid (no se inventan tecnologías).
+    langs: [],
+    flags: ['PWA offline-first', 'Cliente real (comercio)'],
+    summary: {
+      es: 'Desarrollo freelance de un punto de venta (POS) para un comercio real de detallado automotriz, con operación offline-first y sincronización posterior.',
+      en: 'Freelance development of a point-of-sale (POS) for a real auto-detailing commerce, with offline-first operation and later sync.',
+    },
+    bullets: {
+      es: [
+        'Construí un POS PWA offline-first para un negocio de detallado automotriz en México: la operación diaria (ventas y corte de caja) funciona sin conexión.',
+        'Implementé la sincronización posterior: los registros hechos offline se envían al servidor al recuperar internet, sin pérdida de datos.',
+        // [TODO] Módulos y stack reales de ALSA POS: pedir a Zaid (no se inventan tecnologías ni módulos).
+      ],
+      en: [
+        'Built an offline-first PWA POS for an auto-detailing business in Mexico: daily operations (sales and cash-out) work without connectivity.',
+        'Implemented post-hoc sync: offline records are sent to the server once connectivity returns, with no data loss.',
+        // [TODO] Real modules and stack of ALSA POS: ask Zaid (no technologies or modules invented).
+      ],
+    },
+  },
 ];
 
 export const IMPLEMENTATIONS: ImplementationItem[] = [
+  {
+    id: 'aether-linux',
+    manRef: 'aether(1)',
+    title: {
+      es: 'Aether CLI — Telemetría de Hardware y Optimización para Sistemas Linux',
+      en: 'Aether CLI — Hardware Telemetry & System Optimization Tool for Linux',
+    },
+    repoLabel: 'github.com/yoharam/Aether-Herramienta-Linux',
+    repoUrl: 'https://github.com/yoharam/Aether-Herramienta-Linux',
+    secondaryLabel: 'pypi.org/project/aether-linux (v1.0.3)',
+    secondaryUrl: 'https://pypi.org/project/aether-linux/',
+    year: '2025',
+    langs: ['python', 'shell', 'github-actions'],
+    stack: ['Python 3.12', 'Linux / Bash', 'psutil', 'Rich TUI', 'systemd / journald', 'PyPI', 'GitHub Actions'],
+    synopsis: {
+      es: 'Herramienta de terminal publicada en PyPI (`pip install aether-linux`) para inspección del sistema, monitoreo en tiempo real y mantenimiento automatizado en Linux.',
+      en: 'PyPI-published CLI utility (`pip install aether-linux`) for OS diagnostics, live resource monitoring, and automated Linux maintenance.',
+    },
+    architecture: {
+      es: [
+        'Inspección de distribución, núcleos físicos/lógicos, frecuencias CPU, sensores térmicos, uso de disco, interfaces de red y demonios activos.',
+        'Rutinas de limpieza sobre caché de kernel (`sysctl vm.drop_caches`), rotación de `journalctl`, volcados `systemd-coredump` y cachés de paquetes.',
+      ],
+      en: [
+        'Queries distro release, physical/logical cores, CPU frequencies, thermal sensors, disk usage, network interfaces, and active services.',
+        'Automates maintenance across kernel pagecache (`sysctl vm.drop_caches`), `journalctl` vacuuming, `systemd` coredumps, and package caches.',
+      ],
+    },
+    verificationProof:
+      'Publicado en PyPI como aether-linux v1.0.3 · src/aether/cli/commands.py & pyproject.toml',
+  },
   {
     id: 'clasificador-tickets-mlp',
     manRef: 'clasificador_tickets(1)',
@@ -486,6 +631,7 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
     year: '2026',
     langs: ['go', 'python', 'javascript', 'sql', 'html-css'],
     stack: ['Go (Golang)', 'Python', 'MLP Neural Network', 'React', 'PostgreSQL / PLpgSQL'],
+    privateRepo: true,
     synopsis: {
       es: 'Plataforma de mesa de ayuda utilizada en el hospital que automatiza el triaje y clasificación de tickets técnicos mediante un Perceptrón Multicapa (MLP).',
       en: 'Hospital helpdesk platform in active operational use that automates support ticket triage and routing using a feedforward Multilayer Perceptron (MLP) neural network.',
@@ -493,15 +639,15 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
     architecture: {
       es: [
         'Arquitectura políglota que combina servicios backend de alto rendimiento en Go, interfaz operativa en React y persistencia avanzada en PostgreSQL / PLpgSQL.',
-        'Servicio de inferencia en Python basado en una red neuronal artificial feedforward (Perceptrón Multicapa / MLP) entrenada para categorizar incidencias hospitalarias sin intervención manual.',
+        'Servicio de inferencia en Python basado en una red neuronal artificial feedforward (Perceptrón Multicapa / MLP) que categoriza incidencias hospitalarias sin intervención manual, con 92.7 % de precisión sobre 4,700 tickets.',
       ],
       en: [
         'Polyglot system pairing high-concurrency Go backend services with an interactive React frontend and PostgreSQL / PLpgSQL persistence.',
-        'Python neural inference pipeline running a feedforward Multilayer Perceptron (MLP) model to classify and route incoming hospital tickets automatically.',
+        'Python neural inference pipeline running a feedforward Multilayer Perceptron (MLP) model to classify and route incoming hospital tickets automatically, with 92.7 % accuracy over 4,700 tickets.',
       ],
     },
     verificationProof:
-      'Repositorio institucional privado verificado: yoharam/Clasificador_Tickets (Go + Python MLP + React + PLpgSQL · operado en hospital)',
+      'En operación hospitalaria: clasificador MLP con 92.7 % de precisión sobre 4,700 tickets reales (Go + Python MLP + React + PostgreSQL).',
   },
   {
     id: 'ciasissste-2026',
@@ -515,6 +661,7 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
     year: '2026',
     langs: ['javascript', 'html-css'],
     stack: ['JavaScript', 'React', 'Real-Time PDF / QR Certificates', 'Live Attendance Validation'],
+    privateRepo: true,
     synopsis: {
       es: 'Sistema institucional operado en vivo durante el Congreso Médico CIASISSSTE 2026 para gestionar el registro de casi 200 participantes y emitir sus constancias al instante.',
       en: 'Production platform operated live during the CIASISSSTE 2026 Medical Congress, handling check-in, attendance validation, and instant certificate issuance for nearly 200 attendees.',
@@ -530,7 +677,7 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
       ],
     },
     verificationProof:
-      'Repositorio institucional privado verificado: yoharam/CIASISSSTE2026 (JavaScript · Congreso Médico ISSSTE 2026, ~200 asistentes)',
+      'Operado en vivo en CIASISSSTE 2026: ~200 asistentes con registro, validación y constancias emitidas en tiempo real.',
   },
   {
     id: 'bitacoras-radioterapia',
@@ -561,10 +708,12 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
       es: [
         'Backend sobre DatabaseSync (node:sqlite), permisos granulares por módulo (radiotherapy.*, networks.*, users.*), hashing scrypt + timingSafeEqual e IP tras proxy firmada con HMAC.',
         'Suite de pruebas en memoria (:memory:) verificando preservación de identidad en auditoría tras renombrar o eliminar cuentas, más instalador automatizado Windows 11 (WinGet).',
+        'Operación en LAN sin internet usada por 6 personas que capturan pacientes y 10 más que la consultan diariamente.',
       ],
       en: [
         'Native DatabaseSync (node:sqlite) backend, module-scoped RBAC (radiotherapy.*, networks.*, users.*), scrypt + timingSafeEqual auth, and HMAC-signed proxy client-IP headers.',
         'In-memory (:memory:) security test suite verifying immutable audit attribution across account renames/deletions, plus automated Windows 11 WinGet installer.',
+        'Offline LAN operation used by 6 staff who capture patients and 10 more who consult it daily.',
       ],
     },
     verificationProof:
@@ -583,6 +732,7 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
     year: '2026',
     langs: ['php', 'python', 'sql', 'javascript', 'html-css'],
     stack: ['Laravel 12', 'PHP 8.2', 'Livewire 4.1', 'Spatie Permission', 'Pest 4', 'Python', 'Streamlit', 'Plotly'],
+    privateRepo: true,
     synopsis: {
       es: 'Sistema dual para captura rápida de incidentes de seguridad del paciente (flujo normal y express centinela) y visualización directiva para el HR/HAE Tlajomulco.',
       en: 'Dual clinical safety system pairing low-friction adverse/sentinel event capture with an executive KPI & trend analytics suite for HR/HAE Tlajomulco.',
@@ -598,37 +748,7 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
       ],
     },
     verificationProof:
-      'Sistema_Notificaciones/app/Models/Evento*.php + routes/web.php & Proyecto_Final_Gastelum/app.py',
-  },
-  {
-    id: 'aether-linux',
-    manRef: 'aether(1)',
-    title: {
-      es: 'Aether CLI — Telemetría de Hardware y Optimización para Sistemas Linux',
-      en: 'Aether CLI — Hardware Telemetry & System Optimization Tool for Linux',
-    },
-    repoLabel: 'github.com/yoharam/Aether-Herramienta-Linux',
-    repoUrl: 'https://github.com/yoharam/Aether-Herramienta-Linux',
-    secondaryLabel: 'pypi.org/project/aether-linux (v1.0.3)',
-    secondaryUrl: 'https://pypi.org/project/aether-linux/',
-    year: '2025',
-    langs: ['python', 'shell'],
-    stack: ['Python 3.12', 'Linux / Bash', 'psutil', 'Rich TUI', 'systemd / journald', 'PyPI'],
-    synopsis: {
-      es: 'Herramienta de terminal publicada en PyPI (`pip install aether-linux`) para inspección del sistema, monitoreo en tiempo real y mantenimiento automatizado en Linux.',
-      en: 'PyPI-published CLI utility (`pip install aether-linux`) for OS diagnostics, live resource monitoring, and automated Linux maintenance.',
-    },
-    architecture: {
-      es: [
-        'Inspección de distribución, núcleos físicos/lógicos, frecuencias CPU, sensores térmicos, uso de disco, interfaces de red y demonios activos.',
-        'Rutinas de limpieza sobre caché de kernel (`sysctl vm.drop_caches`), rotación de `journalctl`, volcados `systemd-coredump` y cachés de paquetes.',
-      ],
-      en: [
-        'Queries distro release, physical/logical cores, CPU frequencies, thermal sensors, disk usage, network interfaces, and active services.',
-        'Automates maintenance across kernel pagecache (`sysctl vm.drop_caches`), `journalctl` vacuuming, `systemd` coredumps, and package caches.',
-      ],
-    },
-    verificationProof: 'Publicado en PyPI como aether-linux v1.0.3 · src/aether/cli/commands.py & pyproject.toml',
+      'En operación hospitalaria (HR/HAE Tlajomulco): captura de caídas, IAAS y errores de medicación con tablero directivo en tiempo real (Laravel 12 + Livewire 4 + Streamlit/Plotly).',
   },
   {
     id: 'api-epp-workcare',
@@ -656,125 +776,82 @@ export const IMPLEMENTATIONS: ImplementationItem[] = [
     },
     verificationProof: 'API_EPP/main.py & README.md (FastAPI + YOLO + WebSocket /camera/{id}/stream)',
   },
+  {
+    id: 'alsa-pos',
+    manRef: 'alsa_pos(1)',
+    title: {
+      es: 'ALSA POS — Punto de Venta PWA Offline-First para Detallado Automotriz',
+      en: 'ALSA POS — Offline-First PWA Point-of-Sale for an Auto-Detailing Business',
+    },
+    repoLabel: 'repo privado: cliente real (comercio, no hospital)',
+    secondaryLabel: 'PWA offline-first',
+    // [TODO] Año de ALSA POS: no se encontró el repo local para verificar fechas. Pedir a Zaid.
+    year: '',
+    langs: [],
+    // [TODO] Stack real de ALSA POS: no se encontró el repo local. Pedir a Zaid (no se inventan tecnologías).
+    stack: ['PWA offline-first'],
+    privateRepo: true,
+    synopsis: {
+      es: 'Punto de venta progresivo (PWA) para un negocio de detallado automotriz en México: ventas y operación diaria funcionando sin conexión y sincronizando después.',
+      en: 'Progressive point-of-sale (PWA) for an auto-detailing business in Mexico: sales and daily operations working offline and syncing afterwards.',
+    },
+    architecture: {
+      es: [
+        'Cliente real y comercial (no hospitalario): operación de un comercio real de detallado automotriz con ventas y corte de caja.',
+        'Modo offline-first: la operación diaria (ventas, cobros, corte) funciona sin internet; los registros se almacenan localmente.',
+        'Sincronización posterior: al recuperar la conexión, los registros offline se envían al servidor sin pérdida de datos.',
+        // [TODO] Módulos reales (ventas, inventario, servicios, sincronización) y stack: pedir a Zaid (no se inventan tecnologías).
+      ],
+      en: [
+        'Real commercial client (not healthcare): daily operations for an auto-detailing shop with sales and cash-out.',
+        'Offline-first mode: daily operation (sales, payments, closing) works without internet; records are stored locally.',
+        'Post-hoc sync: once connectivity returns, offline records are sent to the server with no data loss.',
+        // [TODO] Real modules (sales, inventory, services, sync) and stack: ask Zaid (no technologies invented).
+      ],
+    },
+    verificationProof: 'Cliente real · PWA offline-first en operación (sin conexión)',
+  },
 ];
 
-export const CAPABILITIES: CapabilityGroup[] = [
+export const OTHER_PROJECTS: OtherProject[] = [
   {
-    flag: '--languages',
+    id: 'censo',
     title: {
-      es: 'Lenguajes en Producción & Exploración',
-      en: 'Production & Experimental Languages',
+      es: 'CENSO',
+      en: 'CENSO',
     },
-    items: [
-      'Go (Golang)',
-      'Python 3.12',
-      'TypeScript 5',
-      'JavaScript (ES2024)',
-      'PHP 8.2 / Blade',
-      'SQL / PLpgSQL',
-      'Bash / PowerShell',
-      'GLSL Shaders',
-      'HTML5 / CSS3',
-      'Rust [learning]',
-      'Java [basics]',
-    ],
-    evidence: {
-      es: 'Producción hospitalaria en Clasificador_Tickets (Go/Python/PLpgSQL), CIASISSSTE2026, Radioterapia, Notificaciones y exploración actual en Rust.',
-      en: 'Hospital production in Clasificador_Tickets (Go/Python/PLpgSQL), CIASISSSTE2026, Radiotherapy, Notifications, plus active Rust exploration.',
+    detail: {
+      es: 'Inventario de insumos de hemodiálisis (Laravel + Livewire).',
+      en: 'Hemodialysis supplies inventory (Laravel + Livewire).',
     },
   },
   {
-    flag: '--ai-ml',
+    id: 'sigh',
     title: {
-      es: 'Inteligencia Artificial Aplicada (Redes Neuronales & Visión)',
-      en: 'Applied Artificial Intelligence (Neural Networks & Computer Vision)',
+      es: 'SIGH',
+      en: 'SIGH',
     },
-    items: [
-      'Perceptrón Multicapa (MLP / Feedforward NN)',
-      'YOLOv8 (Ultralytics)',
-      'PyTorch',
-      'Clasificación Automática de Tickets',
-      'Inferencia Multi-Cámara WS',
-      'Streamlit + Plotly',
-    ],
-    evidence: {
-      es: 'Red neuronal MLP clasificando tickets reales en el hospital (Clasificador_Tickets) y detección de EPP en vivo por WebSockets (API_EPP).',
-      en: 'Feedforward MLP classifying real hospital support tickets (Clasificador_Tickets) and live WebSocket PPE detection (API_EPP).',
+    detail: {
+      es: 'Inventario y pedidos de hemodiálisis (Laravel + Livewire).',
+      en: 'Hemodialysis inventory & ordering (Laravel + Livewire).',
     },
   },
-  {
-    flag: '--backend-security',
-    title: {
-      es: 'Backend Políglota, APIs & Seguridad Aplicada',
-      en: 'Polyglot Backend, APIs & Applied Security',
-    },
-    items: [
-      'Go Backend Services',
-      'Node.js 22 + Express 5',
-      'FastAPI',
-      'Laravel 12 + Livewire 4',
-      'WebSockets',
-      'scrypt / PBKDF2 / Fernet',
-      'RBAC & HMAC IP Audit',
-    ],
-    evidence: {
-      es: 'Servicios en Go y Python, firmas HMAC anti-spoofing tras proxy, suites node:test/Pest 4 y microservicios TypeScript en construcción (SICAT).',
-      en: 'Go & Python backends, HMAC-signed proxy IP audit trails, node:test/Pest 4 suites, and ongoing TypeScript microservices (SICAT).',
-    },
-  },
-  {
-    flag: '--frontend-creative',
-    title: {
-      es: 'Frontend Moderno, Certificados en Vivo & Cómputo Experimental',
-      en: 'Modern Frontend, Live Document Generation & Experimental Computing',
-    },
-    items: [
-      'React 19 (React Compiler)',
-      'Next.js 16',
-      'Astro 5',
-      'Tailwind CSS 4',
-      'Real-Time PDF / QR',
-      'OGL (WebGL GLSL)',
-      'Web Audio Synthesis',
-    ],
-    evidence: {
-      es: 'UI React en Clasificador_Tickets y CIASISSSTE 2026 (~200 constancias en vivo), shaders GLSL en Radioterapia y síntesis óptica de audio.',
-      en: 'React UIs in Clasificador_Tickets and CIASISSSTE 2026 (~200 live certificates), GLSL shaders in Radiotherapy, and optical Web Audio.',
-    },
-  },
-  {
-    flag: '--linux-infra',
-    title: {
-      es: 'Linux, Bases de Datos & Despliegue',
-      en: 'Linux, Databases & Systems Deployment',
-    },
-    items: [
-      'Debian / GNU Linux',
-      'systemd & journald',
-      'PostgreSQL (PLpgSQL)',
-      'SQLite (node:sqlite)',
-      'MySQL',
-      'Docker',
-      'GitHub Actions',
-      'PyPI & WinGet',
-    ],
-    evidence: {
-      es: 'Paquete público aether-linux en PyPI, despliegues locales autónomos en LAN hospitalaria y pipelines CI en GitHub Actions.',
-      en: 'Published aether-linux package on PyPI, self-contained hospital LAN deployments, and GitHub Actions installer pipelines.',
-    },
-  },
+  // [TODO] SINEAS: confirmar si debe aparecer completo y con qué datos; pedir a Zaid.
 ];
 
 export const EDUCATION: EducationItem[] = [
   {
-    period: '20XX — 20XX', // [TODO] Tus años reales de carrera
+    period: {
+      es: '2021 — En curso',
+      en: '2021 — Present',
+    },
     degree: {
       es: 'Ingeniería en Sistemas Computacionales',
-      en: 'B.S. in Computer Systems Engineering',
+      en: 'Computer Systems Engineering (in progress)',
     },
     institution: {
-      es: '[Tu Universidad / Instituto Tecnológico] · Jalisco, México', // [TODO] Nombre real de tu institución
-      en: '[Your University / Institute of Technology] · Jalisco, Mexico',
+      es: 'Instituto Tecnológico Nacional de México · Jalisco, México',
+      en: 'Tecnológico Nacional de México (National Technological Institute of Mexico) · Jalisco, Mexico',
     },
     notes: {
       es: 'Enfoque en desarrollo de software full-stack, sistemas operativos Linux, inteligencia artificial aplicada y arquitectura de servicios.',
@@ -782,6 +859,13 @@ export const EDUCATION: EducationItem[] = [
     },
   },
 ];
+
+// Línea de idiomas para el encabezado/sección de educación.
+// [TODO] Nivel de inglés pendiente: Zaid no lo ha indicado; no se muestra hasta confirmar.
+export const LANGS_LINE = {
+  es: 'ES (nativo)',
+  en: 'ES (native)',
+};
 
 export const COLOPHON = {
   es: 'Renderizado estático con Astro 5 (0 cold-starts) · Osciloscopio precompilado a 1-bit Bayer 4×4 corriendo a 12 FPS exactos vía CSS steps(8) · Grano óptico de 16mm cuantizado en GLSL (ogl) · Micro-síntesis acústica Web Audio API inspirada en Norman McLaren & Ryoji Ikeda · Endpoint ANSI para terminal: curl -sL <dominio>/man',

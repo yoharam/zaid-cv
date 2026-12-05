@@ -9,7 +9,7 @@
   --bg-hero: #ede8da;
   --ink: #121211;
   --ink-secondary: #3e3c37;
-  --ink-muted: #6b675e;
+  --ink-muted: #57534a;
   --rule: #c9c3b3;
   --rule-strong: #121211;
   --accent: #bf3617;
@@ -628,7 +628,7 @@ html[data-theme='phosphor'] .matrix-reset-btn[data-active='true'] {
   color: var(--ink);
   border: 1px solid var(--rule-strong);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1;
   padding: 0;
   box-shadow: 2px 2px 0 var(--rule);
@@ -700,12 +700,12 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
 /* Variante compacta para proyectos, experiencia y capabilities (mismo ADN visual) */
 .exp-pill-compact .exp-pill-code {
   padding: 0.24rem 0.32rem;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
 }
 
 .exp-pill-compact .exp-pill-label {
   padding: 0.24rem 0.46rem;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
 }
 
 .exp-pill-compact:hover {
@@ -960,7 +960,66 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
 }
 
 /* ==========================================================================
-   CAPABILITIES (Con el mismo sistema de pills experimentales)
+   OTROS PROYECTOS / OTHER PROJECTS
+   ========================================================================== */
+.other-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.other-project-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--accent);
+}
+
+.other-project-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.other-project-detail {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* Nota de repos privados */
+.private-repo-note {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* Línea de idiomas (LANGS) en educación */
+.langs-line {
+  margin-top: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.langs-label {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 0.3rem;
+}
+
+/* Línea de contacto consolidada */
+.contact-line {
+  font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   CAPABILITIES (sección eliminada — reglas kept como referencia, no usadas)
    ========================================================================== */
 .cap-dl {
   margin: 0;
@@ -1070,6 +1129,201 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
     width: calc(128px * 8);
     height: 128px;
   }
+
+  /* Legibilidad: etiquetas/chips ≥ 12px en móvil */
+  .exp-pill,
+  .exp-pill-label {
+    font-size: 0.8rem;
+  }
+  .exp-pill-compact .exp-pill-label {
+    font-size: 0.8rem;
+  }
+  .cmd-chip {
+    font-size: 0.78rem;
+  }
+}
+
+/* ==========================================================================
+   PARTE B — MEJORAS VISUALES EXPERIMENTALES (progresivas, sin JS = perfecto)
+   ========================================================================== */
+
+/* B1. Secuencia de arranque tipo terminal */
+#boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--console-bg, #0f1110);
+  color: var(--console-ink, #e8e5dc);
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  cursor: pointer;
+}
+
+#boot-overlay[hidden] {
+  display: none !important;
+}
+
+.boot-box {
+  width: 100%;
+  max-width: 560px;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+}
+
+.boot-line {
+  white-space: pre;
+  opacity: 0;
+  animation: boot-line-in 0.08s steps(2) forwards;
+  animation-play-state: paused;
+}
+
+.boot-line .ok {
+  color: var(--console-accent, #56e39f);
+}
+
+.boot-line .muted {
+  color: var(--console-muted, #8b938d);
+}
+
+.boot-line .accent {
+  color: var(--console-accent, #56e39f);
+}
+
+@keyframes boot-line-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.boot-prompt {
+  margin-top: 0.6rem;
+  color: var(--console-muted, #8b938d);
+  font-size: 0.72rem;
+  animation: boot-line-in 0.08s steps(2) forwards;
+  opacity: 0;
+}
+
+/* Efecto fade-out del overlay al terminar */
+#boot-overlay.boot-done {
+  animation: boot-fade-out 0.4s steps(4) forwards;
+  pointer-events: none;
+}
+
+@keyframes boot-fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* B2. Efecto de decodificación (degrado inicial para que el JS lo remplie) */
+[data-decode] {
+  position: relative;
+}
+
+/* B3. Reveal por scroll (CSS scroll-driven + fallback sin animación) */
+[data-reveal] {
+  opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+
+  @keyframes reveal-in {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Línea de barrido tipo CRT al aparecer */
+  [data-reveal]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(191, 54, 23, 0.16) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: crt-sweep linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+
+  @keyframes crt-sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Sin soporte de scroll-driven: todo visible (sin JS o navegador antiguo) */
+@supports not (animation-timeline: view()) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* B7. Cursor bloque terminal (solo escritorio, pointer: fine) */
+@media (hover: hover) and (pointer: fine) {
+  body.cursor-block,
+  body.cursor-block * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20' viewBox='0 0 14 20'%3E%3Crect x='2' y='2' width='10' height='16' fill='%2312110f' stroke='%23bf3617' stroke-width='1'/%3E%3C/svg%3E") 2 2, auto;
+  }
+}
+
+/* Rough Notation: subrayado a mano (se inyecta dinámicamente) */
+svg.rough-annotation {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.telemetry-metric,
+.metric-highlight {
+  position: relative;
+}
+
+/* Transición de vista (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #boot-overlay,
+  .boot-line,
+  .boot-prompt,
+  [data-reveal],
+  [data-reveal]::after,
+  #boot-overlay.boot-done {
+    animation: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  #boot-overlay {
+    display: none !important;
+  }
 }
 
 /* ==========================================================================
@@ -1098,8 +1352,17 @@ html[data-theme='phosphor'] .exp-pill.is-highlighted .exp-pill-code {
   .matrix-reset-btn,
   .reg-mark,
   .colophon-section,
-  .no-print {
+  .no-print,
+  #boot-overlay,
+  [data-reveal]::after,
+  svg.rough-annotation {
     display: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
 
   .print-only {

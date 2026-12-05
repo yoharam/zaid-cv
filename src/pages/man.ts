@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import {
-  CAPABILITIES,
   CONTACT,
   EXPERIENCES,
   HERO_CONTENT,
@@ -50,16 +49,13 @@ export const GET: APIRoute = () => {
       `        ${imp.synopsis.es}`,
       '',
     ]),
-    `${B}CAPABILITIES${R}`,
-    ...CAPABILITIES.flatMap((c) => [
-      `      ${ACC}${B}${c.flag}${R} ${c.title.es}`,
-      `        ${c.items.join(' · ')}`,
-    ]),
-    '',
     `${B}AUTHOR & LINKS${R}`,
     `      ${CONTACT.fullName} · ${CONTACT.location}`,
+    `      Phone  : ${CONTACT.phone} (${CONTACT.phoneHref})`,
     `      GitHub : ${CONTACT.githubUrl}`,
     `      PyPI   : ${CONTACT.pypiUrl}`,
+    CONTACT.linkedinUrl ? `      LinkedIn: ${CONTACT.linkedinUrl}` : '',
+    CONTACT.email ? `      Email  : ${CONTACT.email}` : '',
     '',
     `${DIM}${CONTACT.osRelease}                                             ZAID(1)${R}`,
     '',

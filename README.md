@@ -1,6 +1,6 @@
 # `ZAID(1)` — Manual Unix + Animación Experimental 1-Bit (12 FPS) + PDF ATS
 
-Repositorio completo en **Astro 5 + TypeScript + OGL** diseñado para presentar el perfil de ingeniería de **Zaid Yoharam González Báez** bajo la estructura real de una `man page` de Unix (`groff -man`), intervenida con animación experimental cuadro a cuadro y acompañada de una hoja de impresión `@media print` lista para pasar filtros ATS.
+Repositorio completo en **Astro 5 + TypeScript + OGL** diseñado para presentar el perfil técnico de **Zaid Yoharam González Báez** — Desarrollador Full-Stack y de Sistemas, estudiante de Ingeniería en Sistemas Computacionales (ITN) — bajo la estructura real de una `man page` de Unix (`groff -man`), intervenida con animación experimental cuadro a cuadro y acompañada de una hoja de impresión `@media print` lista para pasar filtros ATS.
 
 ---
 
@@ -19,20 +19,29 @@ Repositorio completo en **Astro 5 + TypeScript + OGL** diseñado para presentar 
    - `lang es` / `lang en`
    - `theme paper` / `theme phosphor`
    - `lp zaid.1` *(abre exportación directa a PDF ATS)*
-6. **Botón fijo `[ ↓ PDF ]` + Hoja `@media print` ATS (Idea 4):** Al imprimir o guardar como PDF se ocultan todos los controles, canvas WebGL, animaciones y consola, generando una hoja técnica limpia en blanco y negro con encabezados compatibles con ATS (`EXPERIENCE`, `PROJECTS`, `TECHNICAL SKILLS`, `EDUCATION`).
+6. **Botón fijo `[ ↓ PDF ]` + Hoja `@media print` ATS (Idea 4):** Al imprimir o guardar como PDF se ocultan todos los controles, canvas WebGL, animaciones, consola y efectos experimentales, generando una hoja técnica limpia en blanco y negro con encabezados compatibles con ATS (`EXPERIENCE`, `PROJECTS`, `OTHER PROJECTS`, `EDUCATION`).
+7. **Mejoras visuales experimentales progresivas (Parte B):** Todo es opcional y respeta `prefers-reduced-motion`; sin JS la página se lee perfecta:
+   - **Secuencia de arranque tipo terminal** (B1): `boot log` con `[ OK ]` al cargar, saltable con tecla/clic, omitida en visitas repetidas (`sessionStorage`) y con reduced-motion.
+   - **Decodificación de títulos** (B2): títulos de sección se "decodifican" estilo Matrix/terminal a pasos de 12 FPS al entrar al viewport.
+   - **Reveal por scroll** (B3): fade + línea de barrido CRT por sección, usando `animation-timeline: view()` (CSS nativa) con fallback sin animación.
+   - **Microinteracciones** (B7): subrayado a mano de métricas clave con **Rough Notation** (lazy `import()`), cursor bloque terminal `█` solo en escritorio, y **View Transitions API** para el botón PDF (fallback sin animación).
+
+> Presupuesto JS: ~20 KB gzip total añadido. `rough-notation` (~4 KB) se carga de forma perezosa solo al entrar al viewport de las métricas.
 
 ---
 
 ## 1. Personaliza tus datos reales en 1 minuto
 
-Abre **`src/data/cv.ts`** y actualiza únicamente los bloques marcados con `// [TODO]`:
+Abre **`src/data/cv.ts`** y actualiza únicamente los bloques marcados con `// [TODO]` (todo lo PENDIENTE se dejará como comentario visible, nunca se inventa):
 
-- `CONTACT.email` → tu correo real
+- `CONTACT.email` → tu correo real (hoy vacío a propósito; no se muestra hasta que lo facilites)
 - `CONTACT.phone` → tu número real (o `''` para no mostrarlo)
-- `CONTACT.linkedinUrl` / `CONTACT.linkedinLabel` → tu perfil de LinkedIn
 - `CONTACT.websiteUrl` → el dominio donde despliegues este CV (ej. `https://zaid.dev`)
-- `EXPERIENCES[0].period` y `role` → fechas exactas y puesto/modalidad oficial
-- `EDUCATION[0]` → nombre exacto de tu universidad/tecnológico y años
+- `LANGS_LINE` → nivel de inglés (pendiente; añadir cuando lo confirmes)
+- `EXPERIENCES[?]` (ALSA POS) → año, stack real, módulos y cliente del proyecto
+- `EDUCATION[0]` → nombre exacto de tu institución y años (ya configurado: ITN, 2021 — en curso)
+
+> Nota: la sección CAPABILITIES/HABILIDADES TÉCNICAS fue eliminada (redundante). La matriz políglota (`LANGUAGES_MATRIX`) y las etiquetas por proyecto ya consolidan todas las tecnologías.
 
 ---
 
@@ -74,21 +83,21 @@ El botón fijo **`[ ↓ PDF ]`** descarga automáticamente `cv-zaid-es.pdf` cuan
 
 ---
 
-## 4. Subir este código a tu repositorio `yoharam/Cv-`
+## 4. Subir este código a tu repositorio `yoharam/zaid-cv`
 
-Cuando copies esta carpeta `zaid-cv/` fuera de este workspace para reemplazar el contenido de plantilla de `github.com/yoharam/Cv-`:
+Cuando copies esta carpeta `zaid-cv/` fuera de este workspace para reemplazar el contenido de tu repositorio `github.com/yoharam/zaid-cv`:
 
 ```bash
 cd zaid-cv
 git init
 git branch -M main
-git remote add origin https://github.com/yoharam/Cv-.git
+git remote add origin https://github.com/yoharam/zaid-cv.git
 git add .
 git commit -m "feat: ZAID(1) man-page CV con osciloscopio 1-bit 12fps, OGL y PDF ATS"
 git push -u origin main --force
 ```
 
-*(Después puedes conectar `yoharam/Cv-` en **Vercel** o **Cloudflare Pages** con preset **Astro** y tendrás HTTPS gratis en segundos).*
+*(Después puedes conectar `yoharam/zaid-cv` en **Vercel** o **Cloudflare Pages** con preset **Astro** y tendrás HTTPS gratis en segundos).*
 
 ---
 
