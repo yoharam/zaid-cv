@@ -18,5 +18,10 @@ pnpm-debug.log*
 .env
 .env.production
 
+# herramientas locales de Python (entrenamiento de la demo sintética)
+.venv/
+scripts/demo/.venv/
+__pycache__/
+
 # macOS / OS artifacts
 .DS_Store

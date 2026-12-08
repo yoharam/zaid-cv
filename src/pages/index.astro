@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import HeroGrain from '../components/HeroGrain.astro';
 import ExperimentalOscilloscope from '../components/ExperimentalOscilloscope.astro';
 import DropConsole from '../components/DropConsole.astro';
+import ClassifierDemo from '../components/ClassifierDemo.astro';
 import {
   COLOPHON,
   CONTACT,
@@ -258,6 +259,12 @@ import {
               <div class="telemetry-metric">
                 <span data-lang-es>{item.metric.es}</span>
                 <span data-lang-en hidden>{item.metric.en}</span>
+                {item.badge && (
+                  <span class="telemetry-badge">
+                    <span data-lang-es>{item.badge.es}</span>
+                    <span data-lang-en hidden>{item.badge.en}</span>
+                  </span>
+                )}
               </div>
               <p class="telemetry-desc" data-lang-es>
                 {item.label.es}
@@ -334,6 +341,7 @@ import {
 
       <div class="man-indent">
         {IMPLEMENTATIONS.map((imp) => (
+          <>
           <article class="man-entry" data-entry-langs={imp.langs.join(',')}>
             <div class="entry-header">
               <h3 class="entry-title">
@@ -389,16 +397,28 @@ import {
               <strong data-lang-es>{UI_LABELS.es.proofPrefix}</strong>
               <strong data-lang-en hidden>{UI_LABELS.en.proofPrefix}</strong>{' '}
               <span>{imp.verificationProof}</span>
-              {imp.privateRepo && (
-                <>
-                  {' · '}
-                  <span class="private-repo-note" data-lang-es>repo privado, demo disponible bajo solicitud</span>
-                  <span class="private-repo-note" data-lang-en hidden>private repo, demo available upon request</span>
-                  {/* TODO: captura / GIF del proyecto para documentar la demo */}
-                </>
-              )}
+              {imp.privateRepo &&
+                (imp.id === 'clasificador-tickets-mlp' ? (
+                  <>
+                    {' · '}
+                    <span class="private-repo-note" data-lang-es>
+                      repo privado · demo en vivo con datos sintéticos abajo
+                    </span>
+                    <span class="private-repo-note" data-lang-en hidden>
+                      private repo · live demo with synthetic data below
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {' · '}
+                    <span class="private-repo-note" data-lang-es>repo privado, demo disponible bajo solicitud</span>
+                    <span class="private-repo-note" data-lang-en hidden>private repo, demo available upon request</span>
+                  </>
+                ))}
             </div>
           </article>
+          {imp.id === 'clasificador-tickets-mlp' && <ClassifierDemo />}
+          </>
         ))}
       </div>
     </section>

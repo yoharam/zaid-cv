@@ -30,6 +30,8 @@ export interface LanguagePill {
 export interface HeroHighlight {
   metric: Record<Lang, string>;
   label: Record<Lang, string>;
+  /** Etiqueta corta opcional (p. ej. "demo en vivo"). No altera la cifra. */
+  badge?: Record<Lang, string>;
 }
 
 export interface ExperienceItem {
@@ -419,6 +421,10 @@ export const HERO_HIGHLIGHTS: HeroHighlight[] = [
     label: {
       es: 'Clasificador MLP (Go + Python) entrenado y evaluado con 4,700 tickets reales de soporte hospitalario; 92.7 % accuracy sobre test set hold-out separado.',
       en: 'MLP classifier (Go + Python) trained and evaluated on 4,700 real hospital support tickets; 92.7 % accuracy on held-out test set.',
+    },
+    badge: {
+      es: 'demo en vivo',
+      en: 'live demo',
     },
   },
   {

@@ -1,0 +1,373 @@
+---
+/**
+ * DEMO / PRUEBA EN VIVO del clasificador de tickets.
+ *
+ * Privacidad: sólo consume `public/demo/ticket-classifier.json`, entrenado con
+ * datos sintéticos. No carga, referencia ni inspecciona el modelo real.
+ *
+ * Sin JavaScript la sección muestra una descripción estática (<noscript>).
+ * El módulo de inferencia y el JSON se piden recién cuando la isla entra al
+ * viewport (IntersectionObserver → import dinámico + fetch).
+ */
+
+const EXAMPLES = [
+  { id: 'hardware', text: 'la impresora del segundo piso no imprime y dice que no tiene toner' },
+  { id: 'redes', text: 'no hay internet ni wifi en toda el ala de consulta externa' },
+  { id: 'cuentas', text: 'olvide mi contrasena y no puedo entrar al sistema desde ayer' },
+  { id: 'software', text: 'necesito instalar el paquete de oficina en el equipo nuevo' },
+  { id: 'vago', text: 'urgente' },
+];
+---
+
+<section class="demo-block no-print" id="demo-clasificador" aria-labelledby="sh-demo" data-demo>
+  <div class="demo-head">
+    <h2 class="demo-title" id="sh-demo">
+      <span data-lang-es>DEMO / PRUEBA EN VIVO</span>
+      <span data-lang-en hidden>DEMO / LIVE TEST</span>
+    </h2>
+    <span class="demo-ref">clasificador_tickets(1) · tf-idf hash + mlp</span>
+  </div>
+
+  <!-- Sin JS: descripción estática del proyecto (también sirve a lectores de pantalla sin scripts). -->
+  <noscript>
+    <p class="demo-noscript">
+      <strong>Demo interactiva: requiere JavaScript.</strong>
+      Clasificador de tickets con red neuronal MLP (TF-IDF con hashing + perceptrón multicapa
+      de una capa oculta) que asigna una categoría a un ticket de soporte a partir del texto.
+      Esta versión de demostración está entrenada únicamente con tickets sintéticos y corre
+      en el navegador. El modelo de producción (92.7 % sobre 4,700 tickets) corre en el
+      hospital y no es público.
+    </p>
+  </noscript>
+
+  <div class="demo-ui" data-demo-ui hidden>
+    <form class="demo-form" data-demo-form novalidate>
+      <label class="demo-label" for="demo-input">
+        <span data-lang-es>Clasificar un ticket sintético · máx. 300 caracteres</span>
+        <span data-lang-en hidden>Classify a synthetic ticket · max 300 characters</span>
+      </label>
+
+      <div class="demo-prompt-row">
+        <span class="demo-prompt" aria-hidden="true">$ clasificar</span>
+        <input
+          id="demo-input"
+          data-demo-input
+          class="demo-input"
+          type="text"
+          maxlength="300"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          placeholder="la impresora no imprime…"
+        />
+        <button type="submit" class="demo-btn demo-btn-run">
+          <span data-lang-es>[ ejecutar ]</span>
+          <span data-lang-en hidden>[ run ]</span>
+        </button>
+        <button type="button" class="demo-btn" data-demo-clear>
+          <span data-lang-es>[ limpiar ]</span>
+          <span data-lang-en hidden>[ clear ]</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="demo-examples" role="group" aria-label="Ejemplos sintéticos">
+      <span class="demo-examples-label">
+        <span data-lang-es>ejemplos:</span>
+        <span data-lang-en hidden>examples:</span>
+      </span>
+      {EXAMPLES.map((example) => (
+        <button
+          type="button"
+          class="demo-chip"
+          data-demo-example={example.text}
+          aria-label={example.text}
+        >
+          {example.id}
+        </button>
+      ))}
+    </div>
+
+    <div
+      class="demo-output"
+      data-demo-output
+      tabindex="0"
+      role="region"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-label="Resultado de la clasificación"
+    >
+      <p class="demo-output-idle" data-demo-idle>
+        <span data-lang-es>esperando un ticket…</span>
+        <span data-lang-en hidden>waiting for a ticket…</span>
+      </p>
+    </div>
+
+    <p class="demo-metrics">
+      <span data-lang-es>modelo de la demo</span>
+      <span data-lang-en hidden>demo model</span>: <code data-demo-accuracy>—</code>
+      <span data-lang-es>· mlp sintético en el navegador · inferencia local, sin servidor</span>
+      <span data-lang-en hidden>· synthetic MLP in the browser · local inference, no server</span>
+    </p>
+  </div>
+
+  <p class="demo-disclaimer">
+    <span data-lang-es
+      >Demo con datos sintéticos. El modelo de producción (92.7 % sobre 4,700 tickets) corre
+      en el hospital y no es público.</span
+    >
+    <span data-lang-en hidden
+      >Demo with synthetic data. The production model (92.7 % over 4,700 tickets) runs at the
+      hospital and is not public.</span
+    >
+  </p>
+</section>
+
+<script>
+  type Lang = 'es' | 'en';
+  type Module = typeof import('../scripts/ticket-classifier.js');
+  type Model = ReturnType<Module['decodeModel']>;
+
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+
+  if (root) {
+    const ui = root.querySelector<HTMLElement>('[data-demo-ui]');
+    const form = root.querySelector<HTMLFormElement>('[data-demo-form]');
+    const input = root.querySelector<HTMLInputElement>('[data-demo-input]');
+    const output = root.querySelector<HTMLElement>('[data-demo-output]');
+    const idle = root.querySelector<HTMLElement>('[data-demo-idle]');
+    const accuracySlot = root.querySelector<HTMLElement>('[data-demo-accuracy]');
+    const clearButton = root.querySelector<HTMLButtonElement>('[data-demo-clear]');
+    const examples = root.querySelectorAll<HTMLButtonElement>('[data-demo-example]');
+
+    const COPY = {
+      es: {
+        loading: 'cargando modelo sintético…',
+        loadError: 'no se pudo cargar el modelo de la demo (revisa la conexión).',
+        empty: 'escribe un ticket o elige un ejemplo.',
+        noSignal: 'sin señal suficiente: describe el equipo, la conexión o el sistema.',
+        verdict: (label: string, ms: string) => `clasificación: ${label} · ${ms} ms`,
+        low: 'baja confianza — el modelo no identifica una categoría clara',
+        topGuess: (label: string) => `categoría más probable: ${label}`,
+        confidence: 'confianza',
+        accuracy: (value: string) => value,
+      },
+      en: {
+        loading: 'loading synthetic model…',
+        loadError: 'the demo model could not be loaded (check your connection).',
+        empty: 'type a ticket or pick an example.',
+        noSignal: 'not enough signal: describe the device, connection or system.',
+        verdict: (label: string, ms: string) => `classification: ${label} · ${ms} ms`,
+        low: 'low confidence — the model cannot pick a clear category',
+        topGuess: (label: string) => `most likely category: ${label}`,
+        confidence: 'confidence',
+        accuracy: (value: string) => value,
+      },
+    } as const;
+
+    const lang = (): Lang => (document.documentElement.dataset.lang === 'en' ? 'en' : 'es');
+
+    let core: Module | null = null;
+    let model: Model | null = null;
+    let loading: Promise<Model> | null = null;
+    let lastText: string | null = null;
+
+    const BAR_CELLS = 12;
+    const filledCells = (probability: number) => Math.round(probability * BAR_CELLS);
+    const percent = (probability: number) => `${(probability * 100).toFixed(1)} %`;
+
+    function renderMessage(text: string) {
+      if (!output) return;
+      output.replaceChildren();
+      const line = document.createElement('p');
+      line.className = 'demo-line demo-line-note';
+      line.textContent = `> ${text}`;
+      output.append(line);
+    }
+
+    function renderResult(text: string, probabilities: number[], milliseconds: number) {
+      if (!output || !model || !core) return;
+      const copy = COPY[lang()];
+      const order = probabilities
+        .map((probability, index) => ({ probability, label: model!.labels[index] }))
+        .sort((a, b) => b.probability - a.probability);
+      const top = order[0];
+      const lowConfidence = top.probability < 0.5;
+
+      output.replaceChildren();
+
+      const echo = document.createElement('p');
+      echo.className = 'demo-line demo-line-echo';
+      echo.textContent = `$ clasificar "${text}"`;
+      output.append(echo);
+
+      const verdict = document.createElement('p');
+      verdict.className = 'demo-line demo-line-verdict';
+      verdict.dataset.state = lowConfidence ? 'low' : 'ok';
+      verdict.textContent = lowConfidence
+        ? `? ${copy.low}`
+        : `> ${copy.verdict(top.label[lang()], milliseconds.toFixed(1))}`;
+      output.append(verdict);
+
+      if (lowConfidence) {
+        const guess = document.createElement('p');
+        guess.className = 'demo-line demo-line-note';
+        guess.textContent = `  ${copy.topGuess(top.label[lang()])}`;
+        output.append(guess);
+      }
+
+      const list = document.createElement('ul');
+      list.className = 'demo-bars';
+      for (const entry of order) {
+        const item = document.createElement('li');
+        item.className = 'demo-bar-row';
+        item.dataset.top = String(entry === top);
+
+        const name = document.createElement('span');
+        name.className = 'demo-bar-name';
+        name.textContent = entry.label[lang()];
+
+        // Barra ASCII en dos tramos: relleno y vacío con color distinto, para que
+        // el avance se lea incluso cuando el carácter ░ se ve como un bloque.
+        const glyphs = document.createElement('span');
+        glyphs.className = 'demo-bar-glyphs';
+        glyphs.setAttribute('aria-hidden', 'true');
+        const filled = document.createElement('span');
+        filled.className = 'demo-bar-fill';
+        filled.textContent = '█'.repeat(filledCells(entry.probability));
+        const empty = document.createElement('span');
+        empty.className = 'demo-bar-empty';
+        empty.textContent = '░'.repeat(BAR_CELLS - filledCells(entry.probability));
+        glyphs.append(filled, empty);
+
+        const value = document.createElement('span');
+        value.className = 'demo-bar-value';
+        value.textContent = percent(entry.probability);
+
+        item.append(name, glyphs, value);
+        // Un solo nodo de texto para lectores de pantalla: "redes 86.7 %".
+        item.setAttribute(
+          'aria-label',
+          `${entry.label[lang()]} ${percent(entry.probability)} ${copy.confidence}`,
+        );
+        list.append(item);
+      }
+      output.append(list);
+
+      const timing = document.createElement('p');
+      timing.className = 'demo-line demo-line-timing';
+      timing.textContent = `  ${milliseconds.toFixed(2)} ms · ${model.metrics.test_rows} ${
+        lang() === 'es' ? 'tickets sintéticos de prueba' : 'synthetic test tickets'
+      }`;
+      output.append(timing);
+    }
+
+    async function ensureModel(): Promise<Model> {
+      if (model) return model;
+      if (!loading) {
+        loading = (async () => {
+          // `base` puede venir sin slash final ("/zaid-cv"), así que se normaliza.
+          const base = import.meta.env.BASE_URL.endsWith('/')
+            ? import.meta.env.BASE_URL
+            : `${import.meta.env.BASE_URL}/`;
+          const [module, response] = await Promise.all([
+            import('../scripts/ticket-classifier.js'),
+            fetch(`${base}demo/ticket-classifier.json`),
+          ]);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          core = module;
+          model = module.decodeModel(await response.json());
+          return model;
+        })().catch((error) => {
+          loading = null;
+          throw error;
+        });
+      }
+      return loading;
+    }
+
+    function refreshAccuracy() {
+      if (!accuracySlot || !model) return;
+      const value = `${(model.metrics.accuracy_int8 * 100).toFixed(1)} %`;
+      const rows = model.metrics.test_rows;
+      accuracySlot.textContent =
+        lang() === 'es' ? `${value} sobre ${rows} tickets sintéticos` : `${value} on ${rows} synthetic tickets`;
+    }
+
+    async function run(text: string) {
+      const clean = text.trim().slice(0, 300);
+      if (!clean) {
+        renderMessage(COPY[lang()].empty);
+        return;
+      }
+      lastText = clean;
+      renderMessage(COPY[lang()].loading);
+      try {
+        const loaded = await ensureModel();
+        refreshAccuracy();
+        const result = core!.classify(loaded, clean);
+        if (!result.probabilities) {
+          renderMessage(COPY[lang()].noSignal);
+          return;
+        }
+        renderResult(clean, result.probabilities, result.milliseconds);
+      } catch {
+        renderMessage(COPY[lang()].loadError);
+      }
+    }
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      run(input?.value ?? '');
+    });
+
+    clearButton?.addEventListener('click', () => {
+      if (input) input.value = '';
+      lastText = null;
+      if (output && idle) {
+        output.replaceChildren(idle);
+        idle.hidden = false;
+      }
+      input?.focus();
+    });
+
+    examples.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!input) return;
+        input.value = button.dataset.demoExample ?? '';
+        input.focus();
+      });
+    });
+
+    // Al cambiar el idioma, la demo vuelve a redactar lo que ya estaba en pantalla.
+    new MutationObserver(() => {
+      refreshAccuracy();
+      if (lastText && model && core && input?.value.trim()) run(lastText);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+
+    // Nada de esto se descarga hasta que la isla se acerca al viewport.
+    const reveal = async () => {
+      ui?.removeAttribute('hidden');
+      try {
+        await ensureModel();
+        refreshAccuracy();
+      } catch {
+        if (output && !lastText) renderMessage(COPY[lang()].loadError);
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          void reveal();
+        },
+        { rootMargin: '200px 0px' },
+      );
+      observer.observe(root);
+    } else {
+      void reveal();
+    }
+  }
+</script>
