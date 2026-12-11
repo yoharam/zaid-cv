@@ -25,3 +25,6 @@ __pycache__/
 
 # macOS / OS artifacts
 .DS_Store
+
+# capturas locales de verificación
+.shots/

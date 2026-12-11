@@ -159,19 +159,35 @@ for (let f = 0; f < FRAMES; f++) {
 const totalWidth = W * FRAMES;
 ---
 
-<figure class="oscilloscope-figure" aria-label="1-bit Bayer dithered oscilloscope animation at 12 frames per second">
-  <div class="oscilloscope-viewport" data-oscilloscope-viewport>
-    <svg
-      class="oscilloscope-strip"
-      viewBox={`0 0 ${totalWidth} ${H}`}
-      width={totalWidth}
-      height={H}
-      shape-rendering="crispEdges"
-      aria-hidden="true"
-    >
-      <path d={primaryRuns} fill="currentColor" />
-      <path d={accentRuns} fill="var(--accent)" />
+<figure class="oscilloscope-figure">
+  <div class="oscilloscope-tv">
+    <svg class="pastel-tv-antenna" viewBox="0 0 100 40" aria-hidden="true" focusable="false">
+      <path class="antenna-line" d="M50 38 L28 7" />
+      <path class="antenna-line" d="M50 38 L74 5" />
+      <circle class="antenna-tip" cx="27" cy="5" r="4.5" />
+      <circle class="antenna-tip" cx="75" cy="3" r="4.5" />
+      <path class="antenna-line" d="M42 38 H58" />
     </svg>
+    <div class="oscilloscope-viewport" data-oscilloscope-viewport>
+      <svg
+        class="oscilloscope-strip"
+        viewBox={`0 0 ${totalWidth} ${H}`}
+        width={totalWidth}
+        height={H}
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path d={primaryRuns} fill="currentColor" />
+        <path d={accentRuns} fill="var(--accent)" />
+      </svg>
+      <span class="pastel-tv-snow" aria-hidden="true"></span>
+    </div>
+    <div class="pastel-tv-controls" aria-hidden="true">
+      <span class="pastel-tv-knob"></span>
+      <span class="pastel-tv-knob"></span>
+      <span class="pastel-tv-led"></span>
+      <span class="pastel-tv-grille"></span>
+    </div>
   </div>
   <figcaption class="oscilloscope-caption">
     <span class="oscilloscope-meta" data-lang-es>{UI_LABELS.es.figureCaption}</span>

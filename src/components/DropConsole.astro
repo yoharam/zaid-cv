@@ -116,6 +116,7 @@ const consolePayload = {
     'lang en',
     'theme paper',
     'theme phosphor',
+    'theme pastel',
     'lp zaid.1',
     'clear',
     'exit',
@@ -184,7 +185,7 @@ const consolePayload = {
   verify --all      Rutas de código fuente y pruebas que respaldan cada bullet
   ls -la repos/     Repositorios destacados con enlaces directos
   lang es | en      Cambia el idioma del manual y del PDF ATS
-  theme paper|phosphor  Alterna modo papel técnico / fósforo CRT
+  theme paper|phosphor|pastel  Alterna papel técnico / fósforo CRT / pastel
   lp zaid.1         Abre impresión / exportación directa a PDF ATS
   clear / exit      Limpia pantalla o cierra la consola</pre>`
       );
@@ -288,8 +289,12 @@ ${lines}
       return;
     }
 
-    if (lower === 'theme paper' || lower === 'theme phosphor') {
-      const next = lower.endsWith('phosphor') ? 'phosphor' : 'paper';
+    if (lower === 'theme paper' || lower === 'theme phosphor' || lower === 'theme pastel') {
+      const next = lower.endsWith('phosphor')
+        ? 'phosphor'
+        : lower.endsWith('pastel')
+          ? 'pastel'
+          : 'paper';
       window.dispatchEvent(new CustomEvent('zaid:set-theme', { detail: next }));
       appendBlock(cmd, `<span>framebuffer actualizado -> THEME=${next}</span>`);
       return;

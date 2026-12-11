@@ -1,6 +1,7 @@
 ---
 import { CONTACT } from '../data/cv';
 import '../styles/global.css';
+import '../styles/theme-pastel.css';
 
 interface Props {
   title?: string;
@@ -35,11 +36,16 @@ const {
     <script is:inline>
       (function () {
         try {
-          var savedTheme = localStorage.getItem('zaid_cv_theme');
-          if (savedTheme === 'phosphor' || savedTheme === 'paper') {
-            document.documentElement.dataset.theme = savedTheme;
-          }
           var params = new URLSearchParams(window.location.search);
+          var validThemes = ['paper', 'phosphor', 'pastel'];
+
+          var urlTheme = params.get('theme');
+          var savedTheme = localStorage.getItem('zaid_cv_theme');
+          var initialTheme = validThemes.indexOf(urlTheme) !== -1 ? urlTheme : savedTheme;
+          if (validThemes.indexOf(initialTheme) !== -1) {
+            document.documentElement.dataset.theme = initialTheme;
+          }
+
           var urlLang = params.get('lang');
           var savedLang = urlLang || localStorage.getItem('zaid_cv_lang');
           if (savedLang === 'en' || savedLang === 'es') {

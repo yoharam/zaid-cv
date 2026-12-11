@@ -76,6 +76,17 @@ import {
           <span data-theme-indicator>◐ paper</span>
         </button>
 
+        <button
+          type="button"
+          class="tool-btn tool-btn-pastel"
+          data-theme-pastel
+          aria-pressed="false"
+          title="Activar tema pastel: papel, fieltro y stop-motion"
+        >
+          <span class="pastel-flower" aria-hidden="true">✿</span>
+          <span class="pastel-word">pastel</span>
+        </button>
+
         <a
           href="./cv-zaid-es.pdf"
           download="Zaid_Yoharam_Gonzalez_CV_ES.pdf"
@@ -114,6 +125,8 @@ import {
 
       <div class="man-hero-grid">
         <div class="man-hero-main">
+          <span class="lesson-tag lesson-tag-hero" aria-hidden="true" data-lang-es>Hoy vamos a aprender quién es Zaid</span>
+          <span class="lesson-tag lesson-tag-hero" aria-hidden="true" data-lang-en hidden>Today we are going to learn who Zaid is</span>
           <h1 class="identity-heading">{CONTACT.fullName}</h1>
           <div class="identity-meta">
             <span>{CONTACT.location}</span>
@@ -280,6 +293,8 @@ import {
 
     <!-- EXPERIENCE -->
     <section class="man-section" id="experience" aria-labelledby="sh-experience">
+      <span class="lesson-tag" aria-hidden="true" data-lang-es>Lección 1: Lo que hago</span>
+      <span class="lesson-tag" aria-hidden="true" data-lang-en hidden>Lesson 1: What I do</span>
       <h2 id="sh-experience" class="man-sh">
         <span data-lang-es>{UI_LABELS.es.sections.experience}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.experience}</span>
@@ -334,6 +349,8 @@ import {
 
     <!-- IMPLEMENTATIONS (PROYECTOS REALES VERIFICADOS) -->
     <section class="man-section" id="implementations" aria-labelledby="sh-implementations">
+      <span class="lesson-tag" aria-hidden="true" data-lang-es>Lección 2: Lo que he construido</span>
+      <span class="lesson-tag" aria-hidden="true" data-lang-en hidden>Lesson 2: What I have built</span>
       <h2 id="sh-implementations" class="man-sh">
         <span data-lang-es>{UI_LABELS.es.sections.implementations}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.implementations}</span>
@@ -448,6 +465,8 @@ import {
 
     <!-- EDUCATION -->
     <section class="man-section" id="education" aria-labelledby="sh-education">
+      <span class="lesson-tag" aria-hidden="true" data-lang-es>Lección 3: Lo que estudio</span>
+      <span class="lesson-tag" aria-hidden="true" data-lang-en hidden>Lesson 3: What I study</span>
       <h2 id="sh-education" class="man-sh">
         <span data-lang-es>{UI_LABELS.es.sections.education}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.education}</span>
@@ -506,6 +525,8 @@ import {
 
     <!-- SEE ALSO & AUTHOR -->
     <section class="man-section" id="see-also" aria-labelledby="sh-seealso">
+      <span class="lesson-tag lesson-tag-contact" aria-hidden="true" data-lang-es>Y ahora, ¡hablemos!</span>
+      <span class="lesson-tag lesson-tag-contact" aria-hidden="true" data-lang-en hidden>And now, let's talk!</span>
       <h2 id="sh-seealso" class="man-sh">
         <span data-lang-es>{UI_LABELS.es.sections.seeAlso}</span>
         <span data-lang-en hidden>{UI_LABELS.en.sections.seeAlso}</span>
@@ -573,7 +594,11 @@ import {
 
   <script>
     type Lang = 'es' | 'en';
-    type Theme = 'paper' | 'phosphor';
+    type Theme = 'paper' | 'phosphor' | 'pastel';
+
+    function normalizeTheme(value: string | undefined): Theme {
+      return value === 'phosphor' || value === 'pastel' ? value : 'paper';
+    }
 
     const html = document.documentElement;
 
@@ -588,7 +613,7 @@ import {
       if ('ResizeObserver' in window) {
         new ResizeObserver(syncToolbarHeight).observe(toolbarEl);
       } else {
-        window.addEventListener('resize', syncToolbarHeight);
+        (window as unknown as Window).addEventListener('resize', syncToolbarHeight);
       }
     }
 
@@ -596,6 +621,7 @@ import {
     const langIndicator = document.querySelector<HTMLElement>('[data-lang-indicator]');
     const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
     const themeIndicator = document.querySelector<HTMLElement>('[data-theme-indicator]');
+    const pastelThemeBtn = document.querySelector<HTMLButtonElement>('[data-theme-pastel]');
     const pdfLink = document.querySelector<HTMLAnchorElement>('[data-pdf-link]');
     const audioBtn = document.querySelector<HTMLButtonElement>('[data-audio-toggle]');
     const audioIndicator = document.querySelector<HTMLElement>('[data-audio-indicator]');
@@ -798,9 +824,24 @@ import {
       try {
         localStorage.setItem('zaid_cv_theme', theme);
       } catch {}
+
+      // Enlace compartible: ?theme=pastel, ?theme=phosphor o limpio para paper.
+      try {
+        const url = new URL(window.location.href);
+        if (theme === 'paper') {
+          url.searchParams.delete('theme');
+        } else {
+          url.searchParams.set('theme', theme);
+        }
+        window.history.replaceState(null, '', url);
+      } catch {}
+
       if (themeIndicator) {
         themeIndicator.textContent = theme === 'phosphor' ? '◑ phosphor' : '◐ paper';
       }
+      pastelThemeBtn?.setAttribute('aria-pressed', String(theme === 'pastel'));
+      syncPastelMotion(theme);
+      window.dispatchEvent(new CustomEvent<Theme>('zaid:theme-change', { detail: theme }));
     }
 
     function updateOscLabel() {
@@ -810,9 +851,94 @@ import {
       oscState.textContent = paused ? (lang === 'en' ? 'PAUSED' : 'PAUSA') : '12 FPS';
     }
 
+    // --- Movimiento propio del tema pastel (boil + entrada por sección) ---
+    // Se activa solo con el tema pastel, se pausa fuera del viewport y se apaga
+    // por completo con prefers-reduced-motion.
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let pastelSectionsObserver: IntersectionObserver | null = null;
+    let pastelBoilObserver: IntersectionObserver | null = null;
+    let pastelMotionReady = false;
+
+    function teardownPastelMotion() {
+      html.removeAttribute('data-pastel-motion');
+      pastelSectionsObserver?.disconnect();
+      pastelSectionsObserver = null;
+      pastelBoilObserver?.disconnect();
+      pastelBoilObserver = null;
+      pastelMotionReady = false;
+      document.querySelectorAll('.is-pastel-in').forEach((el) => el.classList.remove('is-pastel-in'));
+      document
+        .querySelectorAll('[data-pastel-boil]')
+        .forEach((el) => el.removeAttribute('data-pastel-boil'));
+    }
+
+    function setupPastelMotion() {
+      if (pastelMotionReady || !('IntersectionObserver' in window)) return;
+      pastelMotionReady = true;
+
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>('.man-section, .man-hero')
+      );
+      const revealAll = () => sections.forEach((section) => section.classList.add('is-pastel-in'));
+
+      if (!pastelSectionsObserver) {
+        pastelSectionsObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-pastel-in');
+              pastelSectionsObserver?.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.06, rootMargin: '0px 0px -4% 0px' }
+        );
+      }
+      sections.forEach((section) => pastelSectionsObserver?.observe(section));
+
+      // Máximo 10 elementos con “boil”: 7 títulos + 2 tarjetas de métricas
+      // + 1 tarjeta de proyecto. El resto conserva su trazo estático.
+      const boilTargets = [
+        ...Array.from(document.querySelectorAll<HTMLElement>('.man-sh')).slice(0, 7),
+        ...Array.from(
+          document.querySelectorAll<HTMLElement>('.telemetry-card:nth-child(3n + 1)')
+        ).slice(0, 2),
+        ...Array.from(
+          document.querySelectorAll<HTMLElement>('#implementations .man-entry:nth-of-type(3n + 1)')
+        ).slice(0, 1),
+      ].slice(0, 10);
+
+      if (!pastelBoilObserver) {
+        pastelBoilObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.setAttribute('data-pastel-boil', 'on');
+              } else {
+                entry.target.removeAttribute('data-pastel-boil');
+              }
+            });
+          },
+          { threshold: 0.01 }
+        );
+      }
+      boilTargets.forEach((target) => pastelBoilObserver?.observe(target));
+
+      // Si algo falla antes del primer callback, el contenido nunca queda oculto.
+      window.setTimeout(revealAll, 1800);
+    }
+
+    function syncPastelMotion(theme: Theme) {
+      if (theme === 'pastel' && !reducedMotionQuery.matches) {
+        html.dataset.pastelMotion = 'on';
+        window.requestAnimationFrame(setupPastelMotion);
+      } else {
+        teardownPastelMotion();
+      }
+    }
+
     // Sincronizar estado inicial cargado en <head>
     applyLang(html.dataset.lang === 'en' ? 'en' : 'es');
-    applyTheme(html.dataset.theme === 'phosphor' ? 'phosphor' : 'paper');
+    applyTheme(normalizeTheme(html.dataset.theme));
 
     langBtn?.addEventListener('click', () => {
       const next: Lang = html.dataset.lang === 'en' ? 'es' : 'en';
@@ -821,9 +947,21 @@ import {
     });
 
     themeBtn?.addEventListener('click', () => {
-      const next: Theme = html.dataset.theme === 'phosphor' ? 'paper' : 'phosphor';
+      const current = html.dataset.theme;
+      const next: Theme =
+        current === 'phosphor' ? 'paper' : current === 'pastel' ? 'paper' : 'phosphor';
       playOpticalPulse(330, 0.05);
       applyTheme(next);
+    });
+
+    pastelThemeBtn?.addEventListener('click', () => {
+      const next: Theme = html.dataset.theme === 'pastel' ? 'paper' : 'pastel';
+      playOpticalPulse(523.25, 0.055);
+      applyTheme(next);
+    });
+
+    reducedMotionQuery.addEventListener?.('change', () => {
+      syncPastelMotion(normalizeTheme(html.dataset.theme));
     });
 
     oscToggle?.addEventListener('click', () => {
@@ -848,7 +986,7 @@ import {
 
     window.addEventListener('zaid:set-theme', (e: Event) => {
       const detail = (e as CustomEvent<Theme>).detail;
-      if (detail === 'paper' || detail === 'phosphor') applyTheme(detail);
+      if (detail === 'paper' || detail === 'phosphor' || detail === 'pastel') applyTheme(detail);
     });
   </script>
 </Layout>

@@ -17,9 +17,10 @@ Repositorio completo en **Astro 5 + TypeScript + OGL** diseñado para presentar 
    - `verify --all` *(muestra los archivos fuente que respaldan cada bullet)*
    - `ls -la repos/`
    - `lang es` / `lang en`
-   - `theme paper` / `theme phosphor`
+   - `theme paper` / `theme phosphor` / `theme pastel`
    - `lp zaid.1` *(abre exportación directa a PDF ATS)*
 6. **Botón fijo `[ ↓ PDF ]` + Hoja `@media print` ATS (Idea 4):** Al imprimir o guardar como PDF se ocultan todos los controles, canvas WebGL, animaciones y consola, generando una hoja técnica limpia en blanco y negro con encabezados compatibles con ATS (`EXPERIENCE`, `PROJECTS`, `OTHER PROJECTS`, `EDUCATION`).
+7. **Tema pastel opcional (`?theme=pastel`):** Papel cálido, fieltro, recortes y un televisor CRT caricaturesco. Usa Gaegu + Nunito autoalojadas, SVG originales y stop-motion a 12 FPS con `steps()`. Se activa con el botón `✿ pastel` o `theme pastel` en la consola, se guarda en `localStorage` y se apaga completo con `prefers-reduced-motion`. El tema `paper` sigue siendo el default y la impresión/PDF no cambia.
 
 ---
 
